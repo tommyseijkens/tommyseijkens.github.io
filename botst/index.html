@@ -2549,7 +2549,7 @@ const LEVELS=[
   {t:'Aftellen',d:'Van 21 terug naar 0',s:4}];
 const BROKERS=Q.get('b')
   ? [{h:Q.get('b').split(':')[0],p:+Q.get('b').split(':')[1]||9001,path:'/',ssl:false}]
-  : [{h:'broker.emqx.io',p:8084,path:'/mqtt',ssl:true},{h:'broker.hivemq.com',p:8884,path:'/mqtt',ssl:true}];
+  : [{h:'broker.emqx.io',p:8084,path:'/mqtt',ssl:true},{h:'mqtt.eclipseprojects.io',p:443,path:'/mqtt',ssl:true},{h:'broker.hivemq.com',p:8884,path:'/mqtt',ssl:true}];
 
 /* ---------- Toestand ---------- */
 let room=(Q.get('k')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
@@ -2557,9 +2557,8 @@ const me={id:'',n:''};
 const fresh=()=>({v:1,q:0,ref:'',lv:1,rd:1,c:0,last:null,ln:'',streak:0,rec:0,bl:[],tl:5000,run:false,ev:null,st:{}});
 let S=fresh(), haveState=false, ready=false, readyTimer=0;
 let players={};               // id -> {n,t}
-let client=null, online=false, bIdx=0, fails=0, everOnline=false;
+let conns=[], online=false, everOnline=false;const seenTaps={};
 let isRef=false, lastTapAt=0, coolUntil=0, toTimer=0;
-let lastErr='';
 let seenEv=-1, firstState=true, shownQ=-1, flashTimer=0, localCool=0;
 
 const topic=k=>'botst-tsg/v1/'+room+'/'+k;
@@ -2567,21 +2566,24 @@ const live=()=>{const now=Date.now(),o={};o[me.id]=me.n;for(const id in players)
 const disp=()=>S.lv===5?GOAL-S.c:S.c;
 
 /* ---------- Verbinding ---------- */
-function connect(){
-  const b=BROKERS[bIdx%BROKERS.length];
+/* Verbindt met alle servers tegelijk; berichten gaan via elke server die het doet, dubbele worden weggefilterd */
+function connect(b){
+  const cn=b.cn||(b.cn={b:b,on:false,err:'',c:null});if(conns.indexOf(cn)<0)conns.push(cn);
   const c=new Paho.Client(b.h,b.p,b.path,'botst_'+me.id+'_'+Math.random().toString(36).slice(2,7));
-  client=c;
+  cn.c=c;
+  const upd=()=>{const was=online;online=conns.some(x=>x.on);if(online&&!was){everOnline=true;unready()}render()};
   c.onMessageArrived=onMsg;
-  c.onConnectionLost=()=>{if(client!==c)return;online=false;render();setTimeout(connect,1200)};
+  c.onConnectionLost=()=>{if(cn.c!==c)return;cn.on=false;upd();setTimeout(()=>connect(b),1500)};
   const will=new Paho.Message(JSON.stringify({id:me.id,bye:1}));will.destinationName=topic('p');
   c.connect({useSSL:b.ssl,timeout:8,keepAliveInterval:15,cleanSession:true,willMessage:will,
-    onSuccess(){if(client!==c)return;online=true;everOnline=true;fails=0;unready();
-      c.subscribe(topic('s'));c.subscribe(topic('t'));c.subscribe(topic('p'));beat();render()},
-    onFailure(e){if(client!==c)return;online=false;fails++;lastErr=b.h+':'+b.p+' '+(e&&e.errorMessage||'');if(fails%2===0)bIdx++;render();setTimeout(connect,1500)}});
+    onSuccess(){if(cn.c!==c)return;cn.on=true;cn.err='';
+      c.subscribe(topic('s'));c.subscribe(topic('t'));c.subscribe(topic('p'));upd();beat()},
+    onFailure(e){if(cn.c!==c)return;cn.on=false;cn.err=(e&&e.errorMessage||'fout').slice(0,40);upd();setTimeout(()=>connect(b),4000)}});
 }
 function send(k,obj,retain){
-  if(!online)return false;
-  try{const m=new Paho.Message(JSON.stringify(obj));m.destinationName=topic(k);m.qos=k==='p'?0:1;m.retained=!!retain;client.send(m);return true}catch(e){return false}
+  let ok=false;const js=JSON.stringify(obj);
+  conns.forEach(cn=>{if(!cn.on)return;try{const m=new Paho.Message(js);m.destinationName=topic(k);m.qos=k==='p'?0:1;m.retained=!!retain;cn.c.send(m);ok=true}catch(e){}});
+  return ok;
 }
 /* Pas scheidsrechter spelen als de laatste stand binnen is (of er zeker geen is) */
 function unready(){ready=false;clearTimeout(readyTimer);readyTimer=setTimeout(()=>{ready=true;tick()},2500)}
@@ -2596,11 +2598,13 @@ function onMsg(m){
     if(o.bye)delete players[o.id];else players[o.id]={n:clean(o.n)||'?',t:Date.now()};
     renderPlayers();
   }else if(k==='t'){
+    if(typeof o.x==='string'){if(seenTaps[o.x])return;seenTaps[o.x]=Date.now()}
     if(isRef&&typeof o.id==='string')refTap(o.id,clean(o.n)||'?');
   }else if(k==='s'){
     if(o.v!==1||typeof o.q!=='number')return;
-    if(o.ref===me.id&&haveState&&o.q<=S.q){ready=true;return}   // eigen echo
-    S=Object.assign(fresh(),o);haveState=true;ready=true;
+    ready=true;
+    if(haveState&&!(o.q>S.q||(o.q===S.q&&typeof o.ref==='string'&&o.ref<S.ref)))return;   // oud, dubbel of eigen echo
+    S=Object.assign(fresh(),o);haveState=true;
     if(isRef&&o.ref!==me.id){lastTapAt=0;clearTimeout(toTimer);toTimer=0}
     onState();
   }
@@ -2616,6 +2620,7 @@ function tick(){
     if(n<2){if(toTimer){clearTimeout(toTimer);toTimer=0}if(S.run)publish()}
     else if(S.c>0&&!toTimer&&Date.now()>coolUntil){startTimer();publish()}
   }
+  const old=Date.now()-10000;for(const x in seenTaps)if(seenTaps[x]<old)delete seenTaps[x];
   renderPlayers();
 }
 function startTimer(){clearTimeout(toTimer);toTimer=setTimeout(()=>{toTimer=0;if(isRef&&S.c>0)crash('slow',[])},S.tl+300)}
@@ -2700,7 +2705,7 @@ function render(){
   else if(justMe)st='Jij was net. Nu iemand anders!';
   else if(S.c===0)st='Wie durft te beginnen?';
   else st=S.ln+' tikte'+(S.lv===2?'':' '+disp());
-  if(!online&&Q.get('debug'))st+=' ['+fails+'] '+lastErr;
+  if(Q.get('debug'))st+=' | '+conns.map(c=>c.b.h.split('.')[1]+(c.on?' ok':' x '+c.err)).join(' | ');
   $('status').textContent=st;
   $('solo').hidden=!(online&&solo);$('wrap').hidden=online&&solo;
   if(S.q!==shownQ){
@@ -2726,7 +2731,7 @@ $('tap').addEventListener('pointerdown',e=>{
   if(!online||Date.now()<localCool)return;
   if(Object.keys(live()).length<2)return;
   if(S.c>0&&S.last===me.id){const g=$('wrap');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');return}
-  buzz(20);send('t',{id:me.id,n:me.n});
+  buzz(20);send('t',{id:me.id,n:me.n,x:me.id+Date.now().toString(36)});
 });
 $('tap').addEventListener('contextmenu',e=>e.preventDefault());
 
@@ -2768,7 +2773,7 @@ $('jf').addEventListener('submit',e=>{
   me.id=store.get(sessionStorage,'botst-id-'+room)||'';
   if(!/^[0-9a-z]{13}$/.test(me.id)){me.id=Date.now().toString(36).padStart(9,'0').slice(-9)+Math.random().toString(36).slice(2,6).padEnd(4,'0');store.set(sessionStorage,'botst-id-'+room,me.id)}
   $('join').hidden=true;$('game').hidden=false;
-  drawQR($('qr1'));render();connect();
+  drawQR($('qr1'));render();BROKERS.forEach(connect);
   setInterval(beat,BEAT);setInterval(tick,500);
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(err){}
 });
