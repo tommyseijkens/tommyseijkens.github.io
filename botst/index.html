@@ -2559,6 +2559,7 @@ let S=fresh(), haveState=false, ready=false, readyTimer=0;
 let players={};               // id -> {n,t}
 let client=null, online=false, bIdx=0, fails=0, everOnline=false;
 let isRef=false, lastTapAt=0, coolUntil=0, toTimer=0;
+let lastErr='';
 let seenEv=-1, firstState=true, shownQ=-1, flashTimer=0, localCool=0;
 
 const topic=k=>'botst-tsg/v1/'+room+'/'+k;
@@ -2576,7 +2577,7 @@ function connect(){
   c.connect({useSSL:b.ssl,timeout:8,keepAliveInterval:15,cleanSession:true,willMessage:will,
     onSuccess(){if(client!==c)return;online=true;everOnline=true;fails=0;unready();
       c.subscribe(topic('s'));c.subscribe(topic('t'));c.subscribe(topic('p'));beat();render()},
-    onFailure(){if(client!==c)return;online=false;fails++;if(fails%2===0)bIdx++;render();setTimeout(connect,1500)}});
+    onFailure(e){if(client!==c)return;online=false;fails++;lastErr=b.h+':'+b.p+' '+(e&&e.errorMessage||'');if(fails%2===0)bIdx++;render();setTimeout(connect,1500)}});
 }
 function send(k,obj,retain){
   if(!online)return false;
@@ -2699,6 +2700,7 @@ function render(){
   else if(justMe)st='Jij was net. Nu iemand anders!';
   else if(S.c===0)st='Wie durft te beginnen?';
   else st=S.ln+' tikte'+(S.lv===2?'':' '+disp());
+  if(!online&&Q.get('debug'))st+=' ['+fails+'] '+lastErr;
   $('status').textContent=st;
   $('solo').hidden=!(online&&solo);$('wrap').hidden=online&&solo;
   if(S.q!==shownQ){
