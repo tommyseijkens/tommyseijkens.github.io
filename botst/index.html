@@ -2549,7 +2549,7 @@ const LEVELS=[
   {t:'Aftellen',d:'Van 21 terug naar 0',s:4}];
 const BROKERS=Q.get('b')
   ? [{h:Q.get('b').split(':')[0],p:+Q.get('b').split(':')[1]||9001,path:'/',ssl:false}]
-  : [{h:'broker.emqx.io',p:8084,path:'/mqtt',ssl:true},{h:'mqtt.eclipseprojects.io',p:443,path:'/mqtt',ssl:true},{h:'broker.hivemq.com',p:8884,path:'/mqtt',ssl:true}];
+  : [{h:'broker.emqx.io',p:8084,path:'/mqtt',ssl:true},{h:'broker.hivemq.com',p:8884,path:'/mqtt',ssl:true}];
 
 /* ---------- Toestand ---------- */
 let room=(Q.get('k')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
