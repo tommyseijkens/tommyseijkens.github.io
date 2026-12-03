@@ -2834,7 +2834,7 @@ function join(rm){
 }
 
 async function create(){
-  mode='connecting';render();
+  room=null;mode='connecting';connStart=Date.now();render();
   for(let i=0;i<5;i++){
     room=mkCode();
     const ok=await claimHost(0,null);
@@ -3147,7 +3147,7 @@ function render(){
 }
 function update(){
   bar();
-  if(mode==='connecting'){const s=$('#slow');if(s&&Date.now()-connStart>9000)s.textContent='Dit duurt lang. Staan de anderen nog in het spel?'}
+  if(mode==='connecting'){const s=$('#slow');if(s&&Date.now()-connStart>9000)s.textContent=room?'Dit duurt lang. Staan de anderen nog in het spel?':'Dit duurt lang. Check je internetverbinding.'}
   if(mode!=='game'||!S)return;
   const ph=S.phase;
   if(ph==='lobby'){
