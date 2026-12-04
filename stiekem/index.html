@@ -2921,7 +2921,8 @@ async function wake(){try{if('wakeLock' in navigator&&document.visibilityState==
    speler het automatisch over. */
 const BROKERS=qs.get('b')
   ? qs.get('b').split(',').map(x=>{const [h,p]=x.split(':');return {h,p:+p||9001,path:'/',ssl:false}})
-  : [{h:'broker.emqx.io',p:8084,path:'/mqtt',ssl:true},{h:'broker.hivemq.com',p:8884,path:'/mqtt',ssl:true}];
+  : [{h:'broker.emqx.io',p:8084,path:'/mqtt',ssl:true},{h:'broker.hivemq.com',p:8884,path:'/mqtt',ssl:true},
+     {h:'public.cloud.shiftr.io',p:443,path:'/',ssl:true,u:'public',pw:'public'}];   // poort 443: komt ook door strenge (werk)netwerken
 const TP=(k,rm)=>'stiekem-tsg/v3/'+(rm||room)+'/'+k;
 let conns=[];
 const seenX=new Map();
@@ -2939,7 +2940,9 @@ function mconnect(cn){
   c.onMessageArrived=m=>{if(cn.c===c&&!cn.dead)onMqtt(m)};
   c.onConnectionLost=()=>{if(cn.c!==c||cn.dead)return;cn.on=false;bar();setTimeout(()=>mconnect(cn),1500)};
   const will=new Paho.Message(JSON.stringify({t:'bye',from:me.id,x:rid(10)}));will.destinationName=TP('c',cn.room);will.qos=1;
-  try{c.connect({useSSL:b.ssl,timeout:8,keepAliveInterval:15,cleanSession:true,willMessage:will,
+  const opt={useSSL:b.ssl,timeout:8,keepAliveInterval:15,cleanSession:true,willMessage:will};
+  if(b.u){opt.userName=b.u;opt.password=b.pw}
+  try{c.connect(Object.assign(opt,{
     onSuccess(){
       if(cn.c!==c||cn.dead){try{c.disconnect()}catch(e){}return}
       cn.on=true;cn.upAt=Date.now();
@@ -2947,7 +2950,7 @@ function mconnect(cn){
       if(H)H.bc();else if(S&&mode==='game')send({t:'hello',name:me.name});
       bar();
     },
-    onFailure(){if(cn.c!==c||cn.dead)return;cn.on=false;bar();setTimeout(()=>mconnect(cn),4000)}})}
+    onFailure(){if(cn.c!==c||cn.dead)return;cn.on=false;bar();setTimeout(()=>mconnect(cn),4000)}}))}
   catch(e){setTimeout(()=>mconnect(cn),4000)}
 }
 function mpub(k,obj,retain){
