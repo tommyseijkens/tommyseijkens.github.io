@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multiplayer-sjabloon</title>
+<style>
+/* Minimaal werkend voorbeeld van multiplayer via doorgeefservers. Zie docs/multiplayer.md. */
+:root{color-scheme:dark;--bg:#16131a;--card:#241f2a;--ink:#f4efe8;--mut:#b3a9a2;--acc:#ff3b4f;--ok:#3ddc97;--wait:#ffd23f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:480px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:28px;margin:0 0 6px}
+p{color:var(--mut);margin:0 0 18px}
+input,button{font:inherit;border-radius:12px;min-height:48px}
+input{width:100%;background:var(--card);color:var(--ink);border:2px solid #3a3340;padding:0 14px;margin-bottom:10px}
+button{border:0;background:var(--acc);color:#fff;font-weight:700;padding:0 18px;cursor:pointer;width:100%;margin-bottom:10px}
+button.alt{background:var(--card);color:var(--ink)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-weight:800;letter-spacing:.15em}
+.dots{display:flex;gap:5px;margin-left:auto}
+.dots i{width:10px;height:10px;border-radius:50%;background:#3a3340}
+.dots i.on{background:var(--ok)}.dots i.wait{background:var(--wait)}
+ul{list-style:none;padding:0;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:8px}
+li{background:var(--card);border-radius:99px;padding:6px 12px}
+li.off{opacity:.4}
+.count{font-size:96px;font-weight:900;text-align:center;line-height:1;margin:20px 0}
+.fine{font-size:14px;color:var(--mut);text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <section id="home">
+    <h1>Multiplayer-sjabloon</h1>
+    <p>Iedereen in dezelfde kamer deelt één teller. Open deze pagina op meerdere telefoons.</p>
+    <input id="nm" maxlength="16" placeholder="Je naam">
+    <button id="new">Nieuwe kamer</button>
+    <div class="row"><input id="cd" maxlength="4" placeholder="CODE"><button id="join" class="alt">Doe mee</button></div>
+    <p class="fine" id="msg"></p>
+  </section>
+  <section id="game" hidden>
+    <div class="top"><span id="code"></span><span class="dots" id="dots"></span></div>
+    <ul id="players"></ul>
+    <div class="count" id="count">0</div>
+    <button id="plus">+1</button>
+    <p class="fine" id="host"></p>
+  </section>
+</main>
+
+<!-- Stiekem zet deze bibliotheek in het bestand zelf; via CDN kan ook. -->
+<script src="https://cdn.jsdelivr.net/npm/paho-mqtt@1.1.0/paho-mqtt-min.js"></script>
+<script>
+{
+'use strict';
+/* =====================================================================
+   NET: herbruikbare multiplayerlaag. Kopieer dit blok naar een nieuw spel.
+   Zie docs/multiplayer.md voor de uitleg.
+   ===================================================================== */
+function createNet(o){
+  const q=new URLSearchParams(location.search);
+  const BROKERS=o.brokers||(q.get('b')
+    ? q.get('b').split(',').map((x,i)=>{const [h,p]=x.split(':');return {n:'Testserver '+(i+1),h,p:+p||9001,path:'/',ssl:false}})
+    : [{n:'EMQX',h:'broker.emqx.io',p:8084,path:'/mqtt',ssl:true},
+       {n:'HiveMQ',h:'broker.hivemq.com',p:8884,path:'/mqtt',ssl:true},
+       {n:'shiftr.io',h:'public.cloud.shiftr.io',p:443,path:'/',ssl:true,u:'public',pw:'public'}]);
+  const HEART=2000,GONE=9000,SILENT=6000,RANK_STEP=5000;
+  const rid=n=>{const a='abcdefghijkmnpqrstuvwxyz23456789';return [...crypto.getRandomValues(new Uint8Array(n))].map(x=>a[x%a.length]).join('')};
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  const me=o.me;
+  let room=null,conns=[],S=null,H=null,lastHost=0,recov=null,resumeAt=0,helloAt=0,found=null,mode='idle',tk=0;
+  const seen=new Map();
+  const TP=(k,rm)=>o.app+'/'+(rm||room)+'/'+k;
+  const up=()=>conns.some(c=>c.on),upFor=ms=>conns.some(c=>c.on&&Date.now()-c.upAt>=ms);
+
+  /* --- verbindingen: met alle servers tegelijk --- */
+  function start(rm){stop();room=rm;BROKERS.forEach(b=>conn({b,rm,on:false,upAt:0,dead:false}))}
+  function stop(){const old=conns;conns=[];for(const cn of old){cn.dead=true;try{if(cn.on)cn.c.disconnect()}catch(e){}}}
+  function conn(cn){
+    if(cn.dead)return;if(!conns.includes(cn))conns.push(cn);
+    let c;try{c=new Paho.Client(cn.b.h,cn.b.p,cn.b.path,o.app.replace(/\W/g,'_')+'_'+me.id+'_'+rid(5))}catch(e){setTimeout(()=>conn(cn),4000);return}
+    cn.c=c;
+    c.onMessageArrived=m=>{if(cn.c===c&&!cn.dead)onMsg(m)};
+    c.onConnectionLost=()=>{if(cn.c!==c||cn.dead)return;cn.on=false;o.onStatus&&o.onStatus();setTimeout(()=>conn(cn),1500)};
+    const will=new Paho.Message(JSON.stringify({t:'bye',from:me.id,mid:rid(10)}));will.destinationName=TP('c',cn.rm);will.qos=1;
+    const opt={useSSL:cn.b.ssl,timeout:8,keepAliveInterval:15,cleanSession:true,willMessage:will,
+      onSuccess(){
+        if(cn.c!==c||cn.dead){try{c.disconnect()}catch(e){}return}
+        cn.on=true;cn.upAt=Date.now();
+        try{c.subscribe(TP('s',cn.rm),{qos:1});if(H)c.subscribe(TP('c',cn.rm),{qos:1})}catch(e){}
+        if(H)bc();else if(S)send({t:'hello',name:me.name});
+        o.onStatus&&o.onStatus();
+      },
+      onFailure(){if(cn.c!==c||cn.dead)return;cn.on=false;o.onStatus&&o.onStatus();setTimeout(()=>conn(cn),4000)}};
+    if(cn.b.u){opt.userName=cn.b.u;opt.password=cn.b.pw}
+    try{c.connect(opt)}catch(e){setTimeout(()=>conn(cn),4000)}
+  }
+  function pub(k,obj,retain){
+    const js=JSON.stringify(obj);
+    for(const cn of conns){if(!cn.on)continue;try{const m=new Paho.Message(js);m.destinationName=TP(k,cn.rm);m.qos=1;m.retained=!!retain;cn.c.send(m)}catch(e){}}
+  }
+  function subC(on){for(const cn of conns){if(!cn.on)continue;try{on?cn.c.subscribe(TP('c',cn.rm),{qos:1}):cn.c.unsubscribe(TP('c',cn.rm))}catch(e){}}}
+  function onMsg(m){
+    let x;try{x=JSON.parse(m.payloadString)}catch(e){return}
+    if(!x||typeof x!=='object')return;
+    const t=m.destinationName,k=t.slice(t.lastIndexOf('/')+1);
+    if(k==='s')onStateMsg(x);
+    else if(k==='c'){
+      if(typeof x.mid!=='string'||typeof x.from!=='string'||x.from.length>40)return;
+      if(seen.has(x.mid))return;seen.set(x.mid,Date.now());       // dubbel via een andere server
+      if(H&&x.from!==me.id)hostRecv(x);
+    }
+  }
+  setInterval(()=>{const old=Date.now()-60000;for(const [k,v] of seen)if(v<old)seen.delete(k)},20000);
+
+  /* --- de juiste stand: hogere generatie, dan laagste host-id, dan volgnummer --- */
+  const newer=(a,b)=>!b?true:a.gen!==b.gen?a.gen>b.gen:a.hostId!==b.hostId?a.hostId<b.hostId:a.seq>b.seq;
+  function onStateMsg(x){
+    if(typeof x.gen!=='number'||typeof x.seq!=='number'||typeof x.hostId!=='string'||!Array.isArray(x.players)||x.room!==room)return;
+    if(mode==='creating'){if(!found||newer(x,found))found=x;return}
+    const age=Date.now()-(x.ts||0),fresh=age<15000;
+    if(H){if(x.hostId===me.id||!(fresh&&newer(x,H.s)))return;resign()}
+    if(mode==='joining'&&age>90000)return;                     // verlaten kamer
+    if(!newer(x,S))return;
+    if(fresh)lastHost=Date.now();
+    recov=null;S=x;
+    if(mode==='joining'){mode='game';o.onJoined&&o.onJoined(room)}
+    const p=x.players.find(y=>y.id===me.id);
+    if((!p||!p.on)&&Date.now()-helloAt>2000){helloAt=Date.now();send({t:'hello',name:me.name})}
+    o.onState(S);
+  }
+  function send(m){
+    if(H){hostRecv(Object.assign({},m,{from:me.id}));return}
+    pub('c',Object.assign({},m,{from:me.id,mid:rid(10)}),false); // NOOIT een veld van het spel als kenmerk gebruiken
+  }
+
+  /* --- host: één telefoon houdt de stand bij --- */
+  function becomeHost(gen,base){
+    const now=Date.now();
+    const s=base?clone(base):Object.assign(o.initState(),{players:[],jn:0});
+    s.players.forEach(p=>{if(base&&p.id===base.hostId)p.on=false;p.seen=now});
+    s.gen=gen;s.hostId=me.id;s.room=room;s.seq=0;
+    H={s,lastBc:0,iv:setInterval(hostTick,500)};
+    join(me.id,me.name);subC(true);
+    o.onBecameHost&&o.onBecameHost(!!base);
+    bc();
+  }
+  function resign(){if(!H)return;clearInterval(H.iv);H=null;subC(false)}
+  function join(id,name){
+    const s=H.s;let p=s.players.find(x=>x.id===id);const nm=String(name||'Speler').slice(0,16);
+    if(!p){p={id,name:nm,j:++s.jn,on:true,seen:Date.now()};s.players.push(p)}else{p.name=nm;p.on=true;p.seen=Date.now()}
+  }
+  function hostRecv(m){
+    const s=H.s;
+    if(m.t==='hello'){join(m.from,m.name);bc();return}
+    const p=s.players.find(x=>x.id===m.from);if(!p)return;
+    if(m.t==='bye'){if(p.on){p.on=false;bc()}return}
+    p.seen=Date.now();const back=!p.on;p.on=true;
+    if(m.t==='ping'){if(back)bc();return}
+    if(o.onHostMsg(s,m.from,m)!==false||back)bc();
+  }
+  function hostTick(){
+    if(!H)return;const s=H.s,now=Date.now();let ch=false;
+    for(const p of s.players){if(p.id===me.id){p.seen=now;p.on=true;continue}if(p.on&&now-p.seen>GONE){p.on=false;ch=true}}
+    if(o.onHostTick&&o.onHostTick(s)===true)ch=true;
+    if(ch||now-H.lastBc>HEART)bc();
+  }
+  function bc(){
+    if(!H)return;H.lastBc=Date.now();H.s.seq++;H.s.ts=Date.now();
+    pub('s',H.s,true);lastHost=Date.now();
+    S=clone(H.s);const snap=S;setTimeout(()=>{if(S===snap)o.onState(S)},0);
+  }
+
+  /* --- hartslag en overname --- */
+  setInterval(()=>{
+    tk++;
+    if(room&&mode==='game'&&!H){
+      if(tk%2===0&&up())send({t:'ping'});
+      if(S&&Date.now()-lastHost>SILENT){
+        if(!recov)recov={since:Date.now()};
+        const c=S.players.filter(p=>p.on&&p.id!==S.hostId).sort((a,b)=>a.j-b.j);
+        let rank=c.findIndex(p=>p.id===me.id);if(rank<0)rank=c.length;
+        if(upFor(2500)&&Date.now()-resumeAt>5000&&Date.now()-recov.since>=rank*RANK_STEP){recov=null;becomeHost(S.gen+1,S)}
+      }else recov=null;
+    }
+    o.onStatus&&o.onStatus();
+  },1000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')resumeAt=Date.now()});
+  window.addEventListener('pagehide',()=>{if(room&&!H)send({t:'bye'})});
+
+  return {
+    create(){
+      const L='BCDFGHJKLMNPQRSTVWXZ';
+      const rm=[...crypto.getRandomValues(new Uint8Array(4))].map(x=>L[x%L.length]).join('');
+      S=null;found=null;mode='creating';start(rm);const t0=Date.now();
+      const chk=setInterval(()=>{
+        if(room!==rm||mode!=='creating'){clearInterval(chk);return}
+        if(!upFor(1500)){if(Date.now()-t0>20000){clearInterval(chk);stop();mode='idle';o.onError&&o.onError('net')}return}
+        clearInterval(chk);
+        if(found&&Date.now()-(found.ts||0)<3600000){this.create();return}   // code bezet: nieuwe
+        mode='game';becomeHost(found?found.gen+1:0,null);o.onJoined&&o.onJoined(rm);
+      },300);
+    },
+    join(rm){
+      S=null;mode='joining';lastHost=0;start(rm);const t0=Date.now();
+      const chk=setInterval(()=>{
+        if(room!==rm||mode!=='joining'){clearInterval(chk);return}
+        if(upFor(8000)||Date.now()-t0>25000){clearInterval(chk);const net=!up();stop();mode='idle';o.onError&&o.onError(net?'net':'notfound')}
+      },500);
+    },
+    leave(){if(H)resign();else if(room)send({t:'bye'});setTimeout(stop,300);room=null;S=null;mode='idle'},
+    send,
+    status(){return {brokers:BROKERS.map((b,i)=>({name:b.n,on:!!(conns[i]&&conns[i].on)})),isHost:!!H,waiting:!H&&Date.now()-lastHost>5000,hostId:S&&S.hostId}},
+    get state(){return S},get room(){return room},get isHost(){return !!H}
+  };
+}
+/* ===================== EINDE NET ===================== */
+
+/* --- Voorbeeldspel: een gedeelde teller --- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let id='';try{id=sessionStorage.getItem('tpl-id')||''}catch(e){}
+if(!id){id=Math.random().toString(36).slice(2,12);try{sessionStorage.setItem('tpl-id',id)}catch(e){}}
+const me={id,name:''};
+
+const net=createNet({
+  app:'tsg-sjabloon/v1',                       // uniek per spel en versie
+  me,
+  initState:()=>({count:0}),                   // stand van een nieuwe kamer
+  onHostMsg(s,from,m){                         // alleen de host voert dit uit
+    if(m.t==='plus'){s.count++;return true}
+    return false;
+  },
+  onState:render,
+  onStatus:dots,
+  onJoined(rm){$('#home').hidden=true;$('#game').hidden=false;$('#code').textContent=rm;try{history.replaceState(null,'','#'+rm)}catch(e){}},
+  onBecameHost(takeover){if(takeover)$('#host').textContent='De host is weg. Jij houdt het spel nu bij.'},
+  onError(k){$('#msg').textContent=k==='net'?'Geen verbinding met de servers.':'Kamer niet gevonden.'}
+});
+
+function render(s){
+  $('#players').innerHTML=s.players.map(p=>'<li class="'+(p.on?'':'off')+'">'+esc(p.name)+(p.id===me.id?' (jij)':'')+'</li>').join('');
+  $('#count').textContent=s.count;
+  const h=s.players.find(p=>p.id===s.hostId);
+  $('#host').textContent=net.isHost?'Jij bent de host.':'Host: '+(h?h.name:'?');
+}
+function dots(){
+  const st=net.status();
+  $('#dots').innerHTML=st.brokers.map(b=>'<i class="'+(b.on?(st.waiting?'wait':'on'):'')+'" title="'+esc(b.name)+'"></i>').join('');
+}
+const name=()=>{const n=$('#nm').value.trim().slice(0,16);if(!n){$('#nm').focus();return null}me.name=n;return n};
+$('#new').onclick=()=>{if(name()){$('#msg').textContent='Kamer klaarzetten…';net.create()}};
+$('#join').onclick=()=>{const c=$('#cd').value.toUpperCase().replace(/[^A-Z]/g,'');if(name()&&c.length===4){$('#msg').textContent='Zoeken…';net.join(c)}};
+$('#plus').onclick=()=>net.send({t:'plus'});
+const h=location.hash.slice(1).toUpperCase();if(/^[A-Z]{4}$/.test(h))$('#cd').value=h;
+window.__net=net;
+}
+</script>
+</body>
+</html>

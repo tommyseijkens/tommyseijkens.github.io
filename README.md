@@ -6,3 +6,8 @@ Persoonlijke site via GitHub Pages. Elke map is een eigen project:
 - [`botst/`](https://tommyseijkens.github.io/botst/): samen tellen zonder tegelijk te tikken, meedoen via QR-code
 
 Nieuw project toevoegen: maak een map met een `index.html` en zet een link erbij in de hoofd-`index.html`.
+
+## Docs
+
+- [`docs/multiplayer.md`](docs/multiplayer.md): zo maken we multiplayer-spellen zonder eigen server (via doorgeefservers, met host-overname)
+- [`docs/multiplayer-sjabloon.html`](https://tommyseijkens.github.io/docs/multiplayer-sjabloon.html): werkend sjabloon om een nieuw spel mee te beginnen
