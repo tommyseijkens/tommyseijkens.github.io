@@ -4,6 +4,7 @@ Persoonlijke site via GitHub Pages. Elke map is een eigen project:
 
 - [`stiekem/`](https://tommyseijkens.github.io/stiekem/): partyspel voor op je telefoon
 - [`botst/`](https://tommyseijkens.github.io/botst/): samen tellen zonder tegelijk te tikken, meedoen via QR-code
+- [`bal/`](https://tommyseijkens.github.io/bal/): De Bal Is Voor…, kerstspel voor collega's waarin je kerstballen met een titel aan elkaar uitdeelt, meedoen via QR-code
 
 Nieuw project toevoegen: maak een map met een `index.html` en zet een link erbij in de hoofd-`index.html`.
 
