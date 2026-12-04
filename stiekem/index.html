@@ -2939,7 +2939,7 @@ function mconnect(cn){
   cn.c=c;
   c.onMessageArrived=m=>{if(cn.c===c&&!cn.dead)onMqtt(m)};
   c.onConnectionLost=()=>{if(cn.c!==c||cn.dead)return;cn.on=false;bar();setTimeout(()=>mconnect(cn),1500)};
-  const will=new Paho.Message(JSON.stringify({t:'bye',from:me.id,x:rid(10)}));will.destinationName=TP('c',cn.room);will.qos=1;
+  const will=new Paho.Message(JSON.stringify({t:'bye',from:me.id,mid:rid(10)}));will.destinationName=TP('c',cn.room);will.qos=1;
   const opt={useSSL:b.ssl,timeout:8,keepAliveInterval:15,cleanSession:true,willMessage:will};
   if(b.u){opt.userName=b.u;opt.password=b.pw}
   try{c.connect(Object.assign(opt,{
@@ -2965,8 +2965,8 @@ function onMqtt(m){
   const t=m.destinationName,k=t.slice(t.lastIndexOf('/')+1);
   if(k==='s')onStateMsg(o);
   else if(k==='c'){
-    if(typeof o.x!=='string'||typeof o.from!=='string'||o.from.length>40)return;
-    if(seenX.has(o.x))return;seenX.set(o.x,Date.now());
+    if(typeof o.mid!=='string'||typeof o.from!=='string'||o.from.length>40)return;
+    if(seenX.has(o.mid))return;seenX.set(o.mid,Date.now());
     if(H&&o.from!==me.id)H.recv(o);
   }
 }
@@ -2996,7 +2996,7 @@ function onStateMsg(o){
 
 function send(m){
   if(H){H.handle(me.id,m);return}
-  m.from=me.id;m.x=rid(10);mpub('c',m,false);
+  mpub('c',Object.assign({},m,{from:me.id,mid:rid(10)}),false);
 }
 
 function onState(s){
