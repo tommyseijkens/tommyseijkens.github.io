@@ -87,6 +87,8 @@ label{display:block;font-weight:600;margin:0 0 8px}
 .seg{display:flex;gap:8px}
 .seg button{flex:1;min-height:48px;border-radius:14px;border:0;background:var(--bg2);font-weight:800;cursor:pointer;box-shadow:inset 0 0 0 2px var(--line)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+#lvl button{font-size:15px;padding:0 6px}
+#lvl button[data-l="2"][aria-pressed=true]{background:var(--red);color:#fff}
 .tog{display:flex;align-items:center;gap:14px;background:var(--bg2);border-radius:14px;padding:12px 14px;margin-top:10px;cursor:pointer;min-height:56px}
 .tog input{appearance:none;width:52px;height:30px;border-radius:99px;background:var(--bg3);border:0;padding:0;position:relative;flex:none;cursor:pointer;transition:background .2s}
 .tog input::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:var(--ink);transition:transform .2s}
@@ -2762,6 +2764,59 @@ const Q_P=[
 "Heb jij ooit doen alsof je iemand niet herkende om een gesprek te ontlopen?"
 ];
 
+const Q_X=[
+"Heb jij ooit een one-night stand gehad?",
+"Heb jij ooit gezoend met iemand van hetzelfde geslacht?",
+"Heb jij ooit seks gehad op een plek waar je betrapt had kunnen worden?",
+"Heb jij ooit een naaktfoto van jezelf verstuurd?",
+"Heb jij ooit een naaktfoto gekregen waar je niet om had gevraagd?",
+"Ben jij ooit vreemdgegaan?",
+"Ben jij ooit bedrogen door een partner, voor zover je weet?",
+"Heb jij ooit gezoend met iemand uit deze groep?",
+"Heb jij ooit een erotische droom gehad over iemand die hier nu is?",
+"Heb jij ooit met twee mensen tegelijk iets gehad zonder dat ze het van elkaar wisten?",
+"Heb jij ooit met een ex het bed gedeeld nadat het al uit was?",
+"Heb jij ooit een seksspeeltje gekocht?",
+"Ben jij ooit in een stripclub geweest?",
+"Heb jij ooit een trio gehad?",
+"Heb jij ooit seks gehad op de eerste date?",
+"Heb jij ooit een orgasme gefaket?",
+"Ben jij ooit betrapt tijdens de seks?",
+"Ben jij ooit naast iemand wakker geworden van wie je de naam niet meer wist?",
+"Heb jij ooit seks gehad in een auto?",
+"Heb jij ooit een friends-with-benefits-afspraak gehad?",
+"Heb jij ooit iets gehad met iemand die getrouwd was?",
+"Heb jij ooit de partner van iemand anders versierd?",
+"Heb jij ooit drugs gebruikt?",
+"Heb jij ooit iets gestolen dat meer dan 50 euro waard was?",
+"Heb jij ooit 'ik hou van je' gezegd zonder het te menen?",
+"Heb jij ooit een relatie geheimgehouden voor je vrienden?",
+"Heb jij ooit stiekem contact gehouden met een ex terwijl je al een nieuwe relatie had?",
+"Ben jij ooit verliefd geweest op de partner van een vriend(in)?",
+"Heb jij ooit iemand via een app ontmoet en dezelfde dag nog mee naar huis genomen?",
+"Staan er op dit moment naaktfoto's van jezelf op je telefoon?",
+"Heb jij ooit een date gehad die eindigde in bed, waar je liever niet meer aan denkt?",
+"Heb jij ooit seks gehad in het huis van je ouders terwijl zij thuis waren?",
+"Heb jij ooit tijdens werktijd zitten sexten?",
+"Heb jij ooit een lapdance gekregen of gegeven?",
+"Heb jij ooit aan iemand anders gedacht terwijl je met je partner in bed lag?",
+"Heb jij ooit strippoker of een ander uitkleedspelletje gespeeld?",
+"Heb jij ooit geflirt om korting of gratis drankjes te krijgen?",
+"Heb jij ooit een eerste kus gehad die echt heel slecht was?",
+"Heb jij ooit seks gehad terwijl er iemand anders in dezelfde kamer sliep?",
+"Heb jij ooit iets gehad met een vriend(in) en daarna gedaan alsof er niks was gebeurd?",
+"Heb jij ooit je browsergeschiedenis gewist zodat je partner niets zou zien?",
+"Heb jij ooit iemand gezoend terwijl je partner op hetzelfde feest was?",
+"Heb jij ooit de slappe lach gekregen tijdens de seks?",
+"Heb jij als volwassene ooit iets gehad met iemand die meer dan tien jaar ouder of jonger was?",
+"Heb jij ooit op een datingapp gezeten terwijl je een relatie had?",
+"Ben jij ooit langs het huis van een ex gereden om te kijken of die thuis was?",
+"Zou jij met iemand uit deze groep zoenen als niemand het ooit te weten kwam?",
+"Heb jij ooit geld geleend en het bewust nooit teruggegeven?",
+"Heb jij ooit iets in bed gedaan wat je nooit meer wilt herhalen?",
+"Heb jij ooit een slaapkamergeheim van een vriend(in) doorverteld?"
+];
+
 /* ---------------- Basis ---------------- */
 const COLS=['#ff8a3d','#3ddc97','#4fc3ff','#ffd23f','#c58bff','#ff6fb5','#9be15d','#5ee7df','#ffa69e','#b8c0ff','#f4a261','#80ed99','#ff5d8f','#7bdff2','#e9c46a','#cdb4db','#90be6d','#f28482','#84a59d','#f6bd60'];
 const PFX='stiekem-v2-';
@@ -2963,7 +3018,7 @@ class Host{
       this.dl=s.phase==='question'?Math.max(qEnd,now+12000):s.phase==='reveal'?Math.max(rEnd,now+8000):0;
       this.s=s;
     }else{
-      this.s={room:rm,gen,gid:0,phase:'lobby',players:[],set:{rounds:12,spicy:false},pool:[],deck:[],used:[],round:0,q:null,answered:[],rv:null,ready:[],hist:[],jn:0};
+      this.s={room:rm,gen,gid:0,phase:'lobby',players:[],set:{rounds:12,lvl:0},pool:[],deck:[],used:[],round:0,q:null,answered:[],rv:null,ready:[],hist:[],jn:0};
       this.dl=0;
     }
     this.s.gen=gen;this.s.hostId=me.id;this.s.room=rm;
@@ -3011,7 +3066,7 @@ class Host{
       case 'set':
         if(s.phase!=='lobby')return;
         if([8,12,16].includes(d.rounds))s.set.rounds=d.rounds;
-        if(typeof d.spicy==='boolean')s.set.spicy=d.spicy;
+        if([0,1,2].includes(d.lvl))s.set.lvl=d.lvl;
         return this.bc();
       case 'ask':{
         const x=clean(d.x,140);if(x.length<5||s.pool.length>=80)return;
@@ -3045,8 +3100,9 @@ class Host{
     s.pool=s.pool.filter(x=>!own.some(o=>o.x===x));
     const fresh=a=>{const f=a.filter(x=>!s.used.includes(x));return shuffle(f.length>=R?f:a.slice())};
     let built;const need=R-own.length;
-    if(s.set.spicy){const sp=fresh(Q_P),nm=fresh(Q_N);const k=Math.ceil(need*0.6);built=sp.slice(0,k).concat(nm.slice(0,need-Math.min(k,sp.length)))}
-    else built=fresh(Q_N).slice(0,need);
+    const lvl=s.set.lvl!=null?s.set.lvl:(s.set.spicy?1:0);
+    const mix=lvl===2?[[Q_X,0.5],[Q_P,0.3],[Q_N,1]]:lvl===1?[[Q_P,0.6],[Q_N,1]]:[[Q_N,1]];
+    built=[];for(const [src,f] of mix){const k=Math.min(need-built.length,f>=1?need:Math.ceil(need*f));built=built.concat(fresh(src).slice(0,k))}
     s.used=s.used.concat(built).slice(-200);
     s.deck=shuffle(own.concat(built.map(x=>({x,c:0}))));
     s.gid++;s.round=0;s.hist=[];s.players.forEach(x=>{x.sc=0;x.ex=0});
@@ -3172,7 +3228,7 @@ lobby(){
   '<section class="sec"><h2>Zo werkt het</h2><div class="how"><div><b>1</b>Je krijgt een vraag als "Heb jij ooit…?"</div><div><b>2</b>Tik stiekem JA of NEE. Niemand ziet het.</div><div><b>3</b>Raad hoeveel van jullie JA zeiden.</div></div>'+
   '<p class="pts">Precies goed: 3 punten. Eentje ernaast: 1 punt. De laatste vraag telt dubbel.</p></section>'+
   '<section class="sec"><h2>Aantal vragen</h2><div class="seg" id="seg"><button data-r="8">8</button><button data-r="12">12</button><button data-r="16">16</button></div>'+
-  '<label class="tog"><input type="checkbox" id="spicy"><span>Pittige vragen<small>Exen, leugens en geheimen. Voor 18+.</small></span></label></section>'+
+  '<h2 style="margin-top:20px">Sfeer</h2><div class="seg" id="lvl"><button data-l="0">Gezellig</button><button data-l="1">Pittig</button><button data-l="2">Extra pittig</button></div><p class="pts" id="lvlh"></p></section>'+
   '<section class="sec"><h2>Eigen vraag in de pot</h2><div class="askbox"><textarea class="askta" id="ask" maxlength="140" placeholder="Heb jij ooit…?"></textarea><button class="btn" data-a="ask">Stiekem insturen</button><p class="pool" id="pool"></p></div></section>'+
   '</main><div class="dock"><div><button class="btn red big" id="go" data-a="start">Start</button><p class="fine" id="gohint">Iedereen kan op start drukken.</p></div></div>';
 },
@@ -3257,9 +3313,11 @@ function update(){
     const ul=$('#pl');if(ul)ul.innerHTML=S.players.slice().sort((a,b)=>a.j-b.j).map(p=>'<li class="'+(p.id===me.id?'me ':'')+(p.on?'':'off')+'"><i class="dot" style="background:'+COLS[p.c%COLS.length]+'"></i>'+esc(p.name)+(p.id===me.id?' (jij)':'')+'</li>').join('');
     const pc=$('#pc');if(pc)pc.textContent='· '+o.length;
     $$('#seg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.r===S.set.rounds)));
-    const sp=$('#spicy');if(sp)sp.checked=!!S.set.spicy;
+    const lv=S.set.lvl!=null?S.set.lvl:(S.set.spicy?1:0);
+    $$('#lvl button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.l===lv)));
+    const lh=$('#lvlh');if(lh)lh.textContent=['Voor iedereen: familie, collega\'s, schoolvrienden.','Exen, leugens en geheimen. Voor 18+.','Seks, vreemdgaan en de grootste geheimen. Alleen 18+, met mensen die je goed kent.'][lv];
     const po=$('#pool');if(po)po.innerHTML=S.pool.length?'<b>'+S.pool.length+'</b> eigen '+(S.pool.length===1?'vraag':'vragen')+' in de pot. Niemand weet van wie.':'Nog geen eigen vragen. Hoe persoonlijker, hoe leuker.';
-    const go=$('#go');if(go){go.disabled=o.length<2;go.textContent=o.length<2?'Wacht op minstens 2 spelers':'Start met '+o.length+' spelers'}
+    const go=$('#go');if(go){go.disabled=o.length<2;go.textContent=o.length<2?'Wacht op een 2e speler':'Start met '+o.length+' spelers'}
   }
   {const h=$('#askh');if(h){const f=freeSlots();h.textContent=f?'Komt anoniem in een van de volgende vragen. Niemand weet dat hij van jou is.':'Dit potje zit vol. Je vraag gaat in de pot voor het volgende spel.'}}
   if(ph==='question'){
@@ -3320,10 +3378,10 @@ app.addEventListener('click',e=>{
     send({t:'ans',r:S.round,yes:ui.yes,g:ui.g});buzz(10);render();return;
   }
   if(b.dataset.r){send({t:'set',rounds:+b.dataset.r});return}
+  if(b.dataset.l){send({t:'set',lvl:+b.dataset.l});return}
   act(b.dataset.a);
 });
 app.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('askta'))draft=e.target.value});
-app.addEventListener('change',e=>{if(e.target.id==='spicy')send({t:'set',spicy:e.target.checked})});
 app.addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
   if(e.target.id==='nm'){e.preventDefault();act(hashRoom()?'joinh':'new')}
