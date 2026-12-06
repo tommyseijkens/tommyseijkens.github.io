@@ -2,6 +2,7 @@
 
 Persoonlijke site via GitHub Pages. Elke map is een eigen project:
 
+- [`randje/`](https://tommyseijkens.github.io/randje/): schenkspel voor op je telefoon, vul het glas zo vol mogelijk zonder te morsen
 - [`stiekem/`](https://tommyseijkens.github.io/stiekem/): partyspel voor op je telefoon
 - [`bal/`](https://tommyseijkens.github.io/bal/): De Bal Is Voor…, kerstspel voor collega's waarin je kerstballen met een titel aan elkaar uitdeelt, meedoen via QR-code
 - [`gezien/`](https://tommyseijkens.github.io/gezien/): wake-up call die bezoekers laat zien wat een website ongevraagd over hen te weten komt

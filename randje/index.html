@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#f4ead5">
+<meta name="description" content="Randje: vul het glas zo vol mogelijk zonder te morsen. Elke dag vijf nieuwe glazen.">
+<title>Randje</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: de vrolijke barman die zegt "durf je nog een beetje?"
+   IDEA: een bierviltje aan de toog; alles draait om die ene rand
+   COLOUR and TYPE: viltjes-crème, donkerblauw als toog en inkt, tomaatrood voor de rand; Bricolage Grotesque
+   LAYOUT: het hele scherm is de knop; glas in het midden, uitslag op de toog */
+:root{--wall:#f4ead5;--ink:#14213d;--red:#e4572e;--beer:#f0a81c;--cream:#fff6e0;--mut:#5d6479;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--wall);color:var(--ink);overflow:hidden;overscroll-behavior:none}
+body{font:17px/1.4 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+/* spel-overlay */
+#hud{position:fixed;inset:0;pointer-events:none;display:none;padding:calc(env(safe-area-inset-top) + 10px) 14px 0}
+#hud.on{display:block}
+.top{display:flex;align-items:center;gap:10px}
+#quit{pointer-events:auto;appearance:none;border:0;background:rgba(20,33,61,.08);width:44px;height:44px;border-radius:50%;font-size:20px;font-weight:700;cursor:pointer}
+#dots{flex:1;display:flex;justify-content:center;gap:7px;font-size:20px;letter-spacing:2px}
+#dots i{width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 2.5px var(--ink);display:block}
+#dots i.cur{background:var(--ink)}
+#dots i.g{background:#2fa56b;box-shadow:none}#dots i.y{background:var(--beer);box-shadow:none}#dots i.o{background:#e88a3c;box-shadow:none}#dots i.s{background:var(--red);box-shadow:none}
+#dots .lives{color:var(--red);font-weight:800}
+#score{min-width:44px;text-align:right;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+#gname{font-weight:800;font-size:clamp(24px,7vw,32px);line-height:1.1;margin:10px 0 0 4px;max-width:62%}
+#ghint{color:var(--mut);font-size:15px;line-height:1.3;margin:3px 0 0 4px;max-width:52%}
+#prompt{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 7vh);text-align:center;color:var(--cream);font-weight:700;font-size:clamp(18px,5.4vw,22px);padding:0 16px}
+#prompt small{display:block;font-weight:400;font-size:14px;opacity:.75;margin-top:2px}
+#prompt.pulse b{display:inline-block;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+#pop{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 3.5vh);text-align:center;color:var(--cream);opacity:0;transform:translateY(14px) scale(.9);transition:opacity .18s,transform .25s cubic-bezier(.2,1.6,.4,1)}
+#pop.on{opacity:1;transform:none}
+#pop .num{font-weight:800;font-size:clamp(46px,14vw,64px);line-height:1;font-variant-numeric:tabular-nums}
+#pop .lab{font-weight:700;font-size:18px;margin-top:2px}
+#pop .nxt{font-size:13px;opacity:.65;margin-top:4px}
+#pop.bad .num{color:#ff8a66}#pop.top100 .num{color:#ffd23f}
+
+/* schermen */
+.screen{position:fixed;inset:0;background:var(--wall);display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 18px) 22px calc(env(safe-area-inset-bottom) + 28px)}
+.screen.on{display:block}
+.wrap{max-width:440px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.back{color:var(--mut);text-decoration:none;font-size:15px;align-self:flex-start;padding:8px 0;min-height:44px}
+h1{margin:clamp(8px,5vh,44px) 0 0;font-weight:800;font-size:clamp(72px,25vw,118px);line-height:.95;letter-spacing:-.04em;text-align:center;
+  color:transparent;-webkit-text-stroke:3px var(--ink);
+  background:linear-gradient(to top,var(--beer) 0 74%,var(--cream) 74% 86%,transparent 86%);-webkit-background-clip:text;background-clip:text}
+.rim{height:5px;border-radius:3px;background:var(--red);width:min(300px,78%);margin:6px auto 0;position:relative}
+.rim::after{content:"de rand";position:absolute;right:-4px;top:9px;font-size:12px;font-weight:700;color:var(--red);letter-spacing:.04em;text-transform:uppercase}
+.tag{text-align:center;font-size:clamp(19px,5.6vw,23px);font-weight:700;line-height:1.25;margin:34px 0 0}
+.tag span{display:block;font-weight:400;color:var(--mut);font-size:16px;margin-top:6px}
+.btns{display:grid;gap:14px;margin-top:auto;padding-top:28px}
+.btn{appearance:none;border:0;border-radius:18px;min-height:66px;padding:10px 20px;background:var(--ink);color:var(--cream);font-weight:800;font-size:21px;cursor:pointer;box-shadow:0 6px 0 #070d1c;touch-action:manipulation;line-height:1.15}
+.btn small{display:block;font-weight:400;font-size:14px;opacity:.8}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 #070d1c}
+.btn.alt{background:var(--cream);color:var(--ink);box-shadow:0 6px 0 #d9cba9,inset 0 0 0 3px var(--ink)}
+.btn.alt:active{box-shadow:0 1px 0 #d9cba9,inset 0 0 0 3px var(--ink)}
+.btn.red{background:var(--red);box-shadow:0 6px 0 #a83a19;color:#fff}
+.btn.red:active{box-shadow:0 1px 0 #a83a19}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.how{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:8px;font-size:16px}
+.how li{display:flex;gap:12px;align-items:baseline}
+.how b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--cream);font-size:14px;display:grid;place-items:center;transform:translateY(-1px)}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.lnk{appearance:none;background:none;border:0;color:var(--mut);font-size:15px;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px;cursor:pointer}
+/* eindscherm */
+.et{font-weight:800;font-size:24px;text-align:center;margin-top:clamp(6px,4vh,30px)}
+.big{font-weight:800;font-size:clamp(76px,24vw,112px);line-height:1;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.big small{font-size:.3em;font-weight:700;color:var(--mut);letter-spacing:0}
+.verdict{text-align:center;font-weight:700;font-size:19px;margin-top:4px}
+.rows{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:8px}
+.rows li{display:flex;align-items:center;gap:12px;background:var(--cream);border-radius:14px;padding:11px 16px;font-size:17px}
+.rows li span{flex:1}
+.rows li b{font-variant-numeric:tabular-nums;font-size:19px}
+.rows li.s b{color:var(--red)}
+.bar{height:8px;border-radius:4px;background:rgba(20,33,61,.12);width:64px;overflow:hidden;flex:none}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:4px}
+.next{text-align:center;color:var(--mut);font-size:15px;margin-top:16px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,20px);background:var(--ink);color:var(--cream);padding:12px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#prompt.pulse b{animation:none}#pop{transition:opacity .18s}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Speelveld: houd ingedrukt om te schenken"></canvas>
+
+<div id="hud">
+  <div class="top">
+    <button id="quit" aria-label="Stoppen">✕</button>
+    <div id="dots"></div>
+    <div id="score">0</div>
+  </div>
+  <div id="gname"></div>
+  <div id="ghint"></div>
+  <div id="prompt"></div>
+  <div id="pop" aria-live="polite"><div class="num"></div><div class="lab"></div><div class="nxt">tik om door te gaan</div></div>
+</div>
+
+<section id="home" class="screen on">
+  <div class="wrap">
+    <a class="back" href="../">‹ Tommy's projecten</a>
+    <h1>Randje</h1>
+    <div class="rim"></div>
+    <p class="tag">Vul het glas zo vol mogelijk.<br>Zonder te morsen.<span>Hoe dichter bij de rand, hoe meer punten.</span></p>
+    <ol class="how">
+      <li><b>1</b><span>Houd je vinger op het scherm om te schenken.</span></li>
+      <li><b>2</b><span>Laat los vlak vóór de rand. Je mag maar één keer.</span></li>
+      <li><b>3</b><span>Gemorst? Dan krijg je nul punten voor dat glas.</span></li>
+    </ol>
+    <div class="btns">
+      <button class="btn red" id="bDaily"></button>
+      <button class="btn alt" id="bEndless"></button>
+    </div>
+    <div class="foot">
+      <button class="lnk" id="bMute"></button>
+      <span class="next" id="homeNext" style="margin:0"></span>
+    </div>
+  </div>
+</section>
+
+<section id="end" class="screen">
+  <div class="wrap">
+    <div class="et" id="eTitle"></div>
+    <div class="big" id="eBig"></div>
+    <div class="verdict" id="eVerdict"></div>
+    <ul class="rows" id="eRows"></ul>
+    <div class="next" id="eNext"></div>
+    <div class="btns">
+      <button class="btn red" id="eMain"></button>
+      <button class="btn alt" id="eAlt"></button>
+      <button class="lnk" id="eHome" style="justify-self:center">Terug naar start</button>
+    </div>
+  </div>
+</section>
+<div id="toast" role="status"></div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const URL_SHARE='https://tommyseijkens.github.io/randje/';
+const store={
+  get(k,d){try{const v=localStorage.getItem('randje.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('randje.'+k,JSON.stringify(v))}catch(e){}}
+};
+const clamp=(x,a,b)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t, smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+const reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- de glazen ---------- */
+// f(t): halve breedte (0..1) op hoogte t, van bodem (0) tot rand (1). T: seconden tot vol.
+const GLASSES={
+  water:{name:'Waterglas',hint:'Lekker rustig beginnen.',H:2.0,R:.72,stem:0,T:3.0,liq:'#58b7f0',f:t=>.84+.16*t},
+  wijn:{name:'Wijnglas',hint:'Bovenin wordt het smaller, dus sneller.',H:1.7,R:.88,stem:1.15,T:3.2,liq:'#9b1c3f',
+    f:t=>t<.45?Math.max(.14,Math.sqrt(1-Math.pow((.45-t)/.45,2))):1-.3*Math.pow((t-.45)/.55,1.5)},
+  bier:{name:'Fluitje',hint:'Pas op: het schuim stijgt nog even door.',H:2.5,R:.6,stem:0,T:3.0,liq:'#f0a81c',foam:true,bubbles:true,f:t=>.78+.22*t},
+  flute:{name:'Champagneglas',hint:'Smal glas, dus snel vol.',H:2.05,R:.4,stem:.9,T:2.0,liq:'#f1d36b',bubbles:true,
+    f:t=>t<.25?.35+.65*Math.sin(t/.25*Math.PI/2):1-.12*(t-.25)/.75},
+  martini:{name:'Cocktailglas',hint:'Begint snel, eindigt traag. Geduld!',H:1.05,R:1,stem:1.7,T:1.5,liq:'#ff6f9c',f:t=>.06+.94*t},
+  karaf:{name:'Karaf',hint:'In de hals gaat het ineens hard.',H:2.8,R:.9,stem:0,T:4.0,liq:'#ff8c1a',
+    f:t=>{const body=1-.12*Math.pow((Math.min(t,.6)-.3)/.3,2),neck=.5+.08*Math.pow(clamp((t-.72)/.28,0,1),2);return lerp(body,neck,smooth((t-.48)/.24))}},
+  vaas:{name:'Vaas',hint:'Breed, smal, breed, smal… blijf opletten.',H:2.8,R:.8,stem:0,T:3.0,liq:'#35c48a',f:t=>.62+.3*Math.sin(t*2.6*Math.PI+1.2)},
+  shot:{name:'Borrelglaasje',hint:'Niet met je ogen knipperen.',H:.95,R:.42,stem:0,T:1.2,liq:'#e8b04a',f:t=>.8+.2*t},
+  beker:{name:'Koffie to go',hint:'Het hoesje zit in de weg. Luister goed!',H:2.2,R:.72,stem:0,T:2.8,liq:'#5a3420',sleeve:[.42,.9],f:t=>.74+.26*t}
+};
+const TYPES=Object.keys(GLASSES), S=64, N=400;
+for(const k of TYPES){
+  const d=GLASSES[k];d.key=k;
+  d.pf=[];for(let i=0;i<=S;i++)d.pf.push(d.f(i/S));
+  // vulcurve: volume per hoogte, zodat een smal stuk sneller stijgt
+  d.cum=[0];let acc=0;
+  for(let i=0;i<N;i++){acc+=Math.pow(Math.max(.05,d.f((i+.5)/N)),1.6);d.cum.push(acc)}
+  for(let i=0;i<=N;i++)d.cum[i]/=acc;
+}
+function levelFromV(d,v){
+  if(v<=0)return 0;if(v>=1)return 1;
+  let lo=0,hi=N;while(hi-lo>1){const m=(lo+hi)>>1;if(d.cum[m]<=v)lo=m;else hi=m}
+  return (lo+(v-d.cum[lo])/(d.cum[hi]-d.cum[lo]))/N;
+}
+
+/* ---------- datum en dagronde ---------- */
+const pad=n=>String(n).padStart(2,'0');
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function dayNo(key){const[y,m,d]=key.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-Date.UTC(2026,11,6))/864e5)+1}
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function dailyList(key){
+  const r=rng(Number(key.replace(/-/g,''))*7+13);
+  const easy=['water','bier','martini'],first=easy[Math.floor(r()*easy.length)];
+  const pool=TYPES.filter(k=>k!==first);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  return [first,...pool.slice(0,4)].map(k=>({k,sp:.92+.22*r()}));
+}
+
+/* ---------- geluid ---------- */
+let ac=null,bp=null,ng=null,muted=store.get('mute',false);
+function audioInit(){
+  if(ac){if(ac.state==='suspended')ac.resume();return}
+  try{
+    ac=new(window.AudioContext||window.webkitAudioContext)();
+    const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),ch=buf.getChannelData(0);
+    for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
+    const src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+    bp=ac.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.4;bp.frequency.value=500;
+    ng=ac.createGain();ng.gain.value=0;
+    src.connect(bp);bp.connect(ng);ng.connect(ac.destination);src.start();
+  }catch(e){ac=null}
+}
+function pourSound(on,level){
+  if(!ac)return;const t=ac.currentTime;
+  ng.gain.setTargetAtTime(on&&!muted?.3:0,t,.025);
+  bp.frequency.setTargetAtTime(420+2300*level*level,t,.03); // hoe voller, hoe hoger: net als echt
+}
+function tone(f,dur,type,vol,delay,f2){
+  if(!ac||muted)return;
+  try{const t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();
+    o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.05)}catch(e){}
+}
+function buzz(p){try{if(navigator.vibrate&&!muted)navigator.vibrate(p)}catch(e){}}
+
+/* ---------- canvas ---------- */
+const cv=$('#c'),ctx=cv.getContext('2d');
+let W=0,Hc=0,DPR=1;
+function resize(){DPR=Math.min(window.devicePixelRatio||1,3);W=cv.clientWidth;Hc=cv.clientHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(Hc*DPR)}
+addEventListener('resize',resize);resize();
+
+/* ---------- spelstatus ---------- */
+let game=null,cur=null,clock=0,shake=0;
+const hud=$('#hud'),elDots=$('#dots'),elScore=$('#score'),elName=$('#gname'),elHint=$('#ghint'),elPrompt=$('#prompt'),elPop=$('#pop');
+
+function newGlass(key,speed,minLine){
+  const d=GLASSES[key];
+  return {d,rate:speed/d.T,v:0,level:0,foam:0,foamX:0,top:0,state:'enter',st:0,pressed:false,pourT:0,
+    head:null,tail:null,flowing:false,xoff:1,tilt:0,minLine:minLine||0,spillT:0,result:null,wave:0};
+}
+function startGame(mode){
+  audioInit();
+  if(mode==='daily'){
+    const key=todayKey(),saved=store.get('daily',null);
+    const results=saved&&saved.key===key?saved.results:[];
+    if(results.length>=5){showEnd('daily');return}
+    game={mode,key,list:dailyList(key),results:results.slice(),idx:results.length};
+  }else{
+    game={mode,idx:0,lives:3,score:0,best:0,last:null};
+  }
+  show('game');nextGlass();
+}
+function nextGlass(){
+  if(game.mode==='daily'){
+    const it=game.list[game.idx];cur=newGlass(it.k,it.sp,0);
+  }else{
+    let k;do{k=TYPES[Math.floor(Math.random()*TYPES.length)]}while(k===game.last||(game.idx===0&&k!=='water'&&k!=='bier'));
+    game.last=k;
+    cur=newGlass(k,Math.min(1.8,1+.04*game.idx),Math.min(.9,.55+.025*game.idx));
+  }
+  elName.textContent=cur.d.name;
+  elHint.textContent=cur.minLine?cur.d.hint+' Kom boven de stippellijn.':cur.d.hint;
+  elPop.className='';
+  setPrompt('');
+  renderHud();
+}
+function renderHud(){
+  if(!game)return;
+  if(game.mode==='daily'){
+    let h='';for(let i=0;i<5;i++){const r=game.results[i];h+='<i class="'+(r?dotClass(r):i===game.idx?'cur':'')+'"></i>'}
+    elDots.innerHTML=h;elScore.textContent=game.results.reduce((a,r)=>a+r.pct,0);
+  }else{
+    elDots.innerHTML='<span class="lives">'+'♥'.repeat(game.lives)+'<span style="opacity:.25">'+'♥'.repeat(3-game.lives)+'</span></span>';
+    elScore.textContent=game.score;
+  }
+}
+const dotClass=r=>r.spilled?'s':r.pct>=95?'g':r.pct>=85?'y':'o';
+function setPrompt(kind){
+  if(kind==='ready'){elPrompt.className='pulse';elPrompt.innerHTML='<b>Houd ingedrukt om te schenken</b><small>Je mag maar één keer schenken per glas</small>'}
+  else if(kind==='pour'){elPrompt.className='';elPrompt.innerHTML='Laat los vlak vóór de rand!'}
+  else{elPrompt.className='';elPrompt.innerHTML=''}
+}
+
+function geo(c){
+  const tableY=Math.round(Hc*.78),gap=Hc*.09;
+  const unit=Math.min((tableY-gap-Math.max(150,Hc*.23))/3.02,W*.36);
+  const d=c.d,cx=W/2+c.xoff*W,Hpx=d.H*unit,R=d.R*unit;
+  const baseY=tableY-(d.stem?d.stem*unit:unit*.1),rimY=baseY-Hpx;
+  return {tableY,unit,cx,Hpx,R,baseY,rimY,spoutY:rimY-gap,vs:Hc*2.4};
+}
+
+function verdict(pct,spilled,low){
+  if(spilled)return 'Gemorst!';
+  if(low)return 'Te zuinig!';
+  if(pct>=100)return 'PERFECT RANDJE!';
+  if(pct>=97)return 'Op het randje!';
+  if(pct>=92)return 'Strak geschonken';
+  if(pct>=80)return 'Netjes';
+  if(pct>=60)return 'Beetje zuinig…';
+  return 'Bangerik!';
+}
+function finish(c,spilled){
+  const pct=spilled?0:Math.round(Math.min(1,c.top)*100);
+  const low=!spilled&&c.minLine>0&&c.top<c.minLine;
+  c.result={pct,spilled,low};c.state='scored';c.st=0;
+  pourSound(false,0);setPrompt('');
+  if(game.mode==='daily'){
+    game.results.push({k:c.d.key,pct,spilled});
+    store.set('daily',{key:game.key,results:game.results});
+  }else{
+    if(spilled||low)game.lives--;else game.score+=pct;
+  }
+  elPop.querySelector('.num').textContent=spilled?'💦':pct+'%';
+  elPop.querySelector('.lab').textContent=verdict(pct,spilled,low);
+  elPop.className='on'+(spilled||low?' bad':pct>=100?' top100':'');
+  if(spilled){/* geluid zat al bij het morsen */}
+  else if(low){tone(220,.25,'triangle',.12)}
+  else if(pct>=100){[880,1108,1320,1760].forEach((f,i)=>tone(f,.35,'sine',.16,i*.08));buzz([30,40,30,40,60])}
+  else if(pct>=92){tone(784,.2,'sine',.14);tone(1175,.3,'sine',.14,.1);buzz(25)}
+  else if(pct>=60){tone(587,.25,'sine',.12)}
+  else tone(330,.3,'triangle',.1);
+  renderHud();
+}
+function advance(){
+  if(!cur||cur.state!=='scored'||cur.st<.4)return;
+  cur.state='exit';cur.st=0;elPop.className='';
+}
+function afterExit(){
+  game.idx++;
+  if(game.mode==='daily'){if(game.idx>=5){showEnd('daily');return}}
+  else if(game.lives<=0){
+    const rec=store.get('record',0);game.newRecord=game.score>rec;if(game.newRecord)store.set('record',game.score);
+    showEnd('endless');return;
+  }
+  nextGlass();
+}
+
+/* ---------- update ---------- */
+function update(dt){
+  const c=cur;if(!c)return;
+  const G=geo(c),d=c.d;c.st+=dt;
+  const surfY=G.baseY-c.level*G.Hpx;
+  if(c.state==='enter'){
+    c.xoff=1-smooth(c.st/.35);if(reduceMotion)c.xoff=0;
+    if(c.st>=.35||reduceMotion){c.xoff=0;c.state='ready';c.st=0;setPrompt('ready')}
+    return;
+  }
+  if(c.state==='exit'){
+    c.xoff=-smooth(c.st/.28);
+    if(c.st>=.28||reduceMotion){afterExit()}
+    return;
+  }
+  if(c.state==='ready'){
+    if(c.pressed){c.state='pour';c.st=0;c.head=G.spoutY;c.tail=null;setPrompt('pour')}
+    c.tilt=lerp(c.tilt,0,Math.min(1,dt*10));
+    return;
+  }
+  const pouringStates=c.state==='pour'||c.state==='tail'||c.state==='spill';
+  if(pouringStates){
+    // de straal: kop valt naar beneden, na loslaten valt ook de staart
+    if(c.state==='pour'&&!c.pressed){c.state='tail';c.st=0;c.tail=G.spoutY}
+    if(c.state==='spill'&&c.tail==null&&c.st>.3)c.tail=G.spoutY;
+    if(c.head!=null)c.head=Math.min(c.head+G.vs*dt,surfY+2);
+    if(c.tail!=null)c.tail+=G.vs*dt;
+    c.flowing=c.head!=null&&c.head>=surfY-1&&(c.tail==null||c.tail<surfY);
+    c.tilt=lerp(c.tilt,c.tail==null?1:0,Math.min(1,dt*12));
+    if(c.flowing){
+      c.v+=c.rate*dt;c.pourT+=dt;c.wave=1;
+      if(d.foam)c.foam=.06*Math.min(1,c.pourT/.7);
+    }
+    c.level=levelFromV(d,c.v);
+    pourSound(c.flowing,c.level);
+    if(c.state==='tail'&&c.tail>=surfY){c.state='settle';c.st=0;c.head=c.tail=null;c.flowing=false;pourSound(false,0)}
+    if(c.state==='spill'&&c.tail!=null&&c.tail>=surfY){c.head=c.tail=null;c.flowing=false;pourSound(false,0)}
+  }
+  if(c.state==='settle'){
+    c.tilt=lerp(c.tilt,0,Math.min(1,dt*10));
+    if(d.foam)c.foamX=.05*(1-Math.pow(1-clamp(c.st/.9,0,1),2));
+  }
+  c.wave=Math.max(0,c.wave-dt*1.6);
+  c.top=c.level+c.foam+c.foamX;
+  if(c.state!=='spill'&&c.state!=='scored'&&(c.v>1.0005||c.top>1.0005)){
+    c.state='spill';c.st=0;c.spillT=0;shake=reduceMotion?0:1;setPrompt('');
+    tone(200,.5,'sawtooth',.14,0,60);buzz([80,40,120]);
+  }
+  if(c.state==='spill'){
+    c.spillT+=dt;c.tilt=lerp(c.tilt,c.tail==null?1:0,Math.min(1,dt*12));
+    if(c.st>1.15){c.head=c.tail=null;pourSound(false,0);finish(c,true)}
+  }else if(c.state==='settle'&&c.st>(d.foam?1.1:.5)){finish(c,false)}
+  else if(c.state==='scored'){c.tilt=lerp(c.tilt,0,Math.min(1,dt*10));if(c.result.spilled)c.spillT+=dt}
+}
+
+/* ---------- tekenen ---------- */
+function sidePath(G,d,side,from,to,off,cont){ // langs de glaswand, van hoogte 'from' naar 'to'
+  const a=Math.round(from*S),b=Math.round(to*S),step=a<b?1:-1;
+  for(let i=a;i!==b+step;i+=step){
+    const x=G.cx+side*(G.R*d.pf[i]+off),y=G.baseY-i/S*G.Hpx;
+    if(i===a&&!cont)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+}
+function insidePath(G,d){
+  ctx.beginPath();
+  for(let i=0;i<=S;i++){const x=G.cx-G.R*d.pf[i],y=G.baseY-i/S*G.Hpx;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)}
+  for(let i=S;i>=0;i--)ctx.lineTo(G.cx+G.R*d.pf[i],G.baseY-i/S*G.Hpx);
+  ctx.closePath();
+}
+function rr(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
+
+function drawScene(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const tableY=Math.round(Hc*.78);
+  ctx.fillStyle='#f4ead5';ctx.fillRect(0,0,W,Hc);
+  ctx.save();
+  if(shake>0){const a=shake*shake*9;ctx.translate((Math.random()-.5)*a,(Math.random()-.5)*a)}
+  ctx.fillStyle='#14213d';ctx.fillRect(-20,tableY,W+40,Hc-tableY+20);
+  ctx.fillStyle='rgba(255,246,224,.09)';ctx.fillRect(-20,tableY,W+40,5);
+  if(cur)drawGlass(cur);
+  ctx.restore();
+}
+
+function drawGlass(c){
+  const G=geo(c),d=c.d,ink='#14213d',lw=Math.max(3.5,G.unit*.035);
+  const surfY=G.baseY-Math.min(1,c.level)*G.Hpx,topY=G.baseY-Math.min(1.02,c.top)*G.Hpx;
+  // viltje
+  ctx.fillStyle='#fff6e0';ctx.beginPath();ctx.ellipse(G.cx,G.tableY+9,G.unit*1.25,9,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#e4572e';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(G.cx,G.tableY+9,G.unit*1.08,6.5,0,0,Math.PI*2);ctx.stroke();
+  // plas bij morsen
+  if(c.spillT>0){
+    const p=smooth((c.spillT-.25)/.8);
+    if(p>0){ctx.fillStyle=d.liq;ctx.beginPath();ctx.ellipse(G.cx,G.tableY+9,G.unit*(.5+1.1*p),5+7*p,0,0,Math.PI*2);ctx.fill()}
+  }
+  // voet en steel
+  ctx.lineCap='round';ctx.lineJoin='round';
+  if(d.stem){
+    ctx.strokeStyle=ink;ctx.lineWidth=lw*1.5;ctx.beginPath();ctx.moveTo(G.cx,G.baseY);ctx.lineTo(G.cx,G.tableY+4);ctx.stroke();
+    ctx.fillStyle='#e9eef2';ctx.strokeStyle=ink;ctx.lineWidth=lw;ctx.beginPath();ctx.ellipse(G.cx,G.tableY+5,Math.max(G.R*.62,G.unit*.42),6,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }else{
+    const bw=G.R*d.pf[0];ctx.fillStyle='#dfe7ec';ctx.strokeStyle=ink;ctx.lineWidth=lw;
+    rr(G.cx-bw,G.baseY,bw*2,G.tableY-G.baseY+5,[0,0,7,7]);ctx.fill();ctx.stroke();
+  }
+  // glas
+  insidePath(G,d);ctx.fillStyle='rgba(255,255,255,.55)';ctx.fill();
+  // inhoud
+  ctx.save();insidePath(G,d);ctx.clip();
+  if(c.level>0){
+    const amp=1+3.5*c.wave,x0=G.cx-G.R-6,x1=G.cx+G.R+6;
+    ctx.fillStyle=d.liq;ctx.beginPath();ctx.moveTo(x0,G.baseY+4);
+    for(let x=x0;x<=x1+6;x+=6)ctx.lineTo(x,surfY+Math.sin(x*.06+clock*9)*amp);
+    ctx.lineTo(x1,G.baseY+4);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.22)';
+    if(d.bubbles)for(let k=0;k<9;k++){
+      const t=(clock*.35+k*.137)%1,y=G.baseY-t*(G.baseY-surfY),x=G.cx+Math.sin(k*12.9+t*3)*G.R*.45;
+      ctx.beginPath();ctx.arc(x,y,2+k%3,0,7);ctx.fill();
+    }
+    if(c.flowing)for(let k=0;k<6;k++){
+      const t=(clock*2.2+k/6)%1;ctx.beginPath();ctx.arc(G.cx+Math.sin(k*5.1)*G.unit*.16,surfY+6+t*G.unit*.3,(1-t)*4+1,0,7);ctx.fill();
+    }
+    const fh=surfY-topY;
+    if(fh>.5){
+      ctx.fillStyle='#fff6e0';ctx.fillRect(x0,topY+3,x1-x0,fh);
+      for(let x=x0;x<=x1;x+=11){ctx.beginPath();ctx.arc(x+Math.sin(x)*2,topY+4,6.5,0,7);ctx.fill()}
+    }
+  }
+  // minimumlijn (eindeloos)
+  if(c.minLine){
+    const y=G.baseY-c.minLine*G.Hpx;ctx.strokeStyle='#e4572e';ctx.lineWidth=2.5;ctx.setLineDash([7,6]);
+    ctx.beginPath();ctx.moveTo(G.cx-G.R-4,y);ctx.lineTo(G.cx+G.R+4,y);ctx.stroke();ctx.setLineDash([]);
+  }
+  ctx.restore();
+  // straal
+  if(c.head!=null){
+    const y0=c.tail==null?G.spoutY:c.tail,y1=Math.min(c.head,surfY+3),sw=Math.max(5,G.unit*.075);
+    if(y1>y0){ctx.fillStyle=d.liq;rr(G.cx-sw/2+Math.sin(clock*30)*.6,y0,sw,y1-y0,sw/2);ctx.fill()}
+  }
+  // omtrek
+  ctx.strokeStyle=ink;ctx.lineWidth=lw;ctx.beginPath();
+  sidePath(G,d,-1,1,0,0);sidePath(G,d,1,0,1,0,true);ctx.stroke();
+  // glans
+  ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=Math.max(2.5,G.unit*.03);ctx.beginPath();sidePath(G,d,-1,.78,.2,-G.unit*.09);ctx.stroke();
+  // hoesje
+  if(d.sleeve){
+    const[a,b]=d.sleeve;ctx.beginPath();sidePath(G,d,-1,a,b,4);sidePath(G,d,1,b,a,4,true);ctx.closePath();
+    ctx.fillStyle='#c9995e';ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=lw;ctx.stroke();
+    ctx.fillStyle='#14213d';ctx.font='800 '+Math.round(G.unit*.42)+'px "Bricolage Grotesque",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('R',G.cx,G.baseY-(a+b)/2*G.Hpx);
+  }
+  // randmarkering
+  ctx.fillStyle='#e4572e';const rx=G.cx+G.R*d.pf[S]+lw+5;
+  ctx.beginPath();ctx.moveTo(rx,G.rimY);ctx.lineTo(rx+11,G.rimY-7);ctx.lineTo(rx+11,G.rimY+7);ctx.closePath();ctx.fill();
+  // gemorst: druipers langs het glas
+  if(c.spillT>0){
+    const p=clamp(c.spillT/.45,0,1),to=1-p*.92;
+    ctx.strokeStyle=d.liq;ctx.lineWidth=Math.max(5,G.unit*.06);
+    for(const s of[-1,1]){
+      ctx.beginPath();sidePath(G,d,s,1,to,lw);
+      if(p>=1&&d.stem){const x=G.cx+s*(G.R*d.pf[Math.round(to*S)]+lw);ctx.lineTo(x,G.tableY+6)}
+      ctx.stroke();
+    }
+  }
+  drawBottle(G,c);
+}
+function drawBottle(G,c){
+  const u=G.unit,ang=lerp(-.1,-.5,c.tilt),lift=lerp(u*.22,0,c.tilt);
+  ctx.save();ctx.translate(G.cx,G.spoutY-lift);ctx.rotate(ang);
+  const nh=u*.13,bh=u*.3,n=u*.62,sh=u*.92,len=u*1.95;
+  ctx.beginPath();ctx.moveTo(0,-nh);ctx.lineTo(n,-nh);ctx.quadraticCurveTo(sh-u*.06,-nh,sh,-bh);ctx.lineTo(len,-bh);ctx.lineTo(len,bh);ctx.lineTo(sh,bh);ctx.quadraticCurveTo(sh-u*.06,nh,n,nh);ctx.lineTo(0,nh);ctx.closePath();
+  ctx.fillStyle='#1f5d4c';ctx.fill();ctx.strokeStyle='#14213d';ctx.lineWidth=Math.max(3.5,u*.035);ctx.lineJoin='round';ctx.stroke();
+  ctx.fillStyle='#fff6e0';ctx.fillRect(sh+u*.22,-bh+2,u*.85,bh*2-4);
+  ctx.fillStyle='#e4572e';ctx.fillRect(sh+u*.22,-u*.06,u*.85,u*.12);
+  ctx.fillStyle='#14213d';ctx.fillRect(-2,-nh-2,u*.1,nh*2+4);
+  ctx.restore();
+}
+
+/* ---------- lus ---------- */
+let lastT=0;
+function frame(t){
+  const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;clock+=dt;
+  if(game&&hud.classList.contains('on')){update(dt);if(shake>0)shake=Math.max(0,shake-dt*2.2);drawScene()}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- invoer ---------- */
+let pid=null;
+function press(){
+  if(!cur)return;
+  if(cur.state==='ready')cur.pressed=true;
+  else if(cur.state==='scored')advance();
+}
+function release(){if(cur)cur.pressed=false}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();if(pid!==null)return;pid=e.pointerId;press()});
+function up(e){if(e.pointerId===pid){pid=null;release()}}
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+addEventListener('blur',()=>{pid=null;release()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pid=null;release();pourSound(false,0)}});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&!e.repeat&&hud.classList.contains('on')&&document.activeElement!==$('#quit')){e.preventDefault();audioInit();press()}});
+addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='Enter')release()});
+
+/* ---------- schermen ---------- */
+function show(which){
+  $('#home').classList.toggle('on',which==='home');
+  $('#end').classList.toggle('on',which==='end');
+  hud.classList.toggle('on',which==='game');
+  if(which!=='game'){pourSound(false,0)}
+  if(which==='home')renderHome();
+}
+function untilMidnight(){
+  const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),min=Math.max(1,Math.round((m-n)/6e4));
+  return Math.floor(min/60)+' u '+pad(min%60)+' min';
+}
+function dailyState(){const key=todayKey(),s=store.get('daily',null);return{key,results:s&&s.key===key?s.results:[]}}
+function renderHome(){
+  const ds=dailyState(),n=dayNo(ds.key),done=ds.results.length>=5,tot=ds.results.reduce((a,r)=>a+r.pct,0);
+  $('#bDaily').innerHTML=done?'Vandaag: '+tot+' / 500<small>Bekijk en deel je uitslag</small>'
+    :ds.results.length?'Verder met vandaag<small>Glas '+(ds.results.length+1)+' van 5</small>'
+    :'De glazen van vandaag<small>Ronde #'+n+' · 5 glazen · voor iedereen gelijk</small>';
+  const rec=store.get('record',0);
+  $('#bEndless').innerHTML='Eindeloos<small>'+(rec?'Jouw record: '+rec:'Drie levens, steeds sneller')+'</small>';
+  $('#bMute').textContent=muted?'Geluid aan':'Geluid uit';
+  $('#homeNext').textContent=done?'Nieuwe glazen over '+untilMidnight():'';
+}
+function shareText(){
+  const ds=dailyState(),tot=ds.results.reduce((a,r)=>a+r.pct,0);
+  const em=ds.results.map(r=>r.spilled?'💦':r.pct>=100?'🏆':r.pct>=95?'🟢':r.pct>=85?'🟡':'🟠').join('');
+  return 'Randje #'+dayNo(ds.key)+': '+tot+'/500\n'+em+'\n'+URL_SHARE;
+}
+async function share(){
+  const text=shareText();
+  try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text);toast('Uitslag gekopieerd')}
+  catch(e){window.prompt('Kopieer je uitslag:',text)}
+}
+let toastT=0;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)}
+function totalVerdict(t){return t>=485?'Vaste hand. Jij mag achter de bar.':t>=450?'Strak werk!':t>=380?'Netjes, maar het kan voller.':t>=250?'Morgen iets meer lef. Of iets minder.':'De dweil ligt achter de bar.'}
+function showEnd(mode){
+  cur=null;
+  const rows=$('#eRows');
+  if(mode==='daily'){
+    const ds=dailyState(),tot=ds.results.reduce((a,r)=>a+r.pct,0);
+    $('#eTitle').textContent='Randje #'+dayNo(ds.key);
+    $('#eBig').innerHTML=tot+'<small> / 500</small>';
+    $('#eVerdict').textContent=totalVerdict(tot);
+    rows.innerHTML=ds.results.map(r=>'<li class="'+(r.spilled?'s':'')+'"><span>'+GLASSES[r.k].name+'</span><div class="bar"><i style="width:'+r.pct+'%"></i></div><b>'+(r.spilled?'💦 0':r.pct+'%')+'</b></li>').join('');
+    rows.style.display='';
+    $('#eNext').textContent='Nieuwe glazen over '+untilMidnight();
+    $('#eMain').textContent='Deel je uitslag';$('#eMain').onclick=share;
+    $('#eAlt').innerHTML='Eindeloos spelen';$('#eAlt').onclick=()=>startGame('endless');
+  }else{
+    const rec=store.get('record',0);
+    $('#eTitle').textContent='Eindeloos';
+    $('#eBig').textContent=game.score;
+    $('#eVerdict').textContent=game.newRecord&&game.score>0?'Nieuw record!':'Jouw record: '+rec;
+    rows.innerHTML='';rows.style.display='none';
+    $('#eNext').textContent=game.idx+(game.idx===1?' glas':' glazen')+' geschonken';
+    $('#eMain').textContent='Nog een keer';$('#eMain').onclick=()=>startGame('endless');
+    const done=dailyState().results.length>=5;
+    $('#eAlt').innerHTML=done?'Uitslag van vandaag':'De glazen van vandaag';$('#eAlt').onclick=()=>startGame('daily');
+  }
+  show('end');
+}
+$('#bDaily').onclick=()=>startGame('daily');
+$('#bEndless').onclick=()=>startGame('endless');
+$('#bMute').onclick=()=>{muted=!muted;store.set('mute',muted);renderHome()};
+$('#eHome').onclick=()=>{game=null;show('home')};
+$('#quit').onclick=()=>{cur=null;game=null;pid=null;show('home')};
+setInterval(()=>{if($('#home').classList.contains('on'))renderHome()},30000);
+renderHome();
+})();
+</script>
+</body>
+</html>
