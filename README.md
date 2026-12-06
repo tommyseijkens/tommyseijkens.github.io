@@ -2,6 +2,7 @@
 
 Persoonlijke site via GitHub Pages. Elke map is een eigen project:
 
+- [`flapstok/`](https://tommyseijkens.github.io/flapstok/): Flapstok, partyspel om de beurt: één vogel, vlieg drie poortjes en kies daarna een val voor de volgende speler, meedoen via QR-code
 - [`bitterbal/`](https://tommyseijkens.github.io/bitterbal/): Hete Bitterbal, partyspel om de beurt: twaalf bitterballen, één is heet, pak wat je durft en schuif de schaal door, meedoen via QR-code
 - [`randje/`](https://tommyseijkens.github.io/randje/): schenkspel voor op je telefoon, vul het glas zo vol mogelijk zonder te morsen
 - [`stiekem/`](https://tommyseijkens.github.io/stiekem/): partyspel voor op je telefoon
