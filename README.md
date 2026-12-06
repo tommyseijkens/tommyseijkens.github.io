@@ -2,6 +2,7 @@
 
 Persoonlijke site via GitHub Pages. Elke map is een eigen project:
 
+- [`bitterbal/`](https://tommyseijkens.github.io/bitterbal/): Hete Bitterbal, partyspel om de beurt: twaalf bitterballen, één is heet, pak wat je durft en schuif de schaal door, meedoen via QR-code
 - [`randje/`](https://tommyseijkens.github.io/randje/): schenkspel voor op je telefoon, vul het glas zo vol mogelijk zonder te morsen
 - [`stiekem/`](https://tommyseijkens.github.io/stiekem/): partyspel voor op je telefoon
 - [`bal/`](https://tommyseijkens.github.io/bal/): De Bal Is Voor…, kerstspel voor collega's waarin je kerstballen met een titel aan elkaar uitdeelt, meedoen via QR-code
