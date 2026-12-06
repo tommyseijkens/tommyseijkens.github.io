@@ -197,7 +197,7 @@ function dailyList(key){
 }
 
 /* ---------- geluid ---------- */
-let ac=null,bp=null,ng=null,muted=store.get('mute',false);
+let ac=null,bp=null,ng=null,wo=null,wg=null,blipT=0,muted=store.get('mute',false);
 function audioInit(){
   if(ac){if(ac.state==='suspended')ac.resume();return}
   try{
@@ -208,12 +208,18 @@ function audioInit(){
     bp=ac.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.4;bp.frequency.value=500;
     ng=ac.createGain();ng.gain.value=0;
     src.connect(bp);bp.connect(ng);ng.connect(ac.destination);src.start();
+    // vrolijk fluittoontje dat meestijgt met het glas, met een lichte triller
+    wo=ac.createOscillator();wo.type='sine';wo.frequency.value=300;
+    wg=ac.createGain();wg.gain.value=0;wo.connect(wg);wg.connect(ac.destination);
+    const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=7;lg.gain.value=9;lfo.connect(lg);lg.connect(wo.frequency);
+    wo.start();lfo.start();
   }catch(e){ac=null}
 }
 function pourSound(on,level){
   if(!ac)return;const t=ac.currentTime;
-  ng.gain.setTargetAtTime(on&&!muted?.3:0,t,.025);
+  ng.gain.setTargetAtTime(on&&!muted?.1:0,t,.025);
   bp.frequency.setTargetAtTime(420+2300*level*level,t,.03); // hoe voller, hoe hoger: net als echt
+  if(wo){wg.gain.setTargetAtTime(on&&!muted?.055:0,t,.03);wo.frequency.setTargetAtTime(300*Math.pow(2,level*1.6),t,.03)}
 }
 function tone(f,dur,type,vol,delay,f2){
   if(!ac||muted)return;
@@ -221,6 +227,12 @@ function tone(f,dur,type,vol,delay,f2){
     o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);
     o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.05)}catch(e){}
+}
+const BLIP=[1,1.25,1.5,2,2.5];
+function blips(dt,level){ // bubbelende plopjes in een vrolijk akkoord, steeds hoger
+  blipT-=dt;if(blipT>0)return;blipT=.06+Math.random()*.07;
+  const f=600*Math.pow(2,level*1.6)*BLIP[Math.floor(Math.random()*BLIP.length)];
+  tone(f,.09,'sine',.06,0,f*1.5);
 }
 function buzz(p){try{if(navigator.vibrate&&!muted)navigator.vibrate(p)}catch(e){}}
 
@@ -370,7 +382,7 @@ function update(dt){
       if(d.foam)c.foam=.06*Math.min(1,c.pourT/.7);
     }
     c.level=levelFromV(d,c.v);
-    pourSound(c.flowing,c.level);
+    pourSound(c.flowing,c.level);if(c.flowing&&c.state!=='spill')blips(dt,c.level);
     if(c.state==='tail'&&c.tail>=surfY){c.state='settle';c.st=0;c.head=c.tail=null;c.flowing=false;pourSound(false,0)}
     if(c.state==='spill'&&c.tail!=null&&c.tail>=surfY){c.head=c.tail=null;c.flowing=false;pourSound(false,0)}
   }
