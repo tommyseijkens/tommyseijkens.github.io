@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dit weet deze pagina al over jou</title>
+<style>
+  :root {
+    --bg: #0c0e11;
+    --panel: #14171c;
+    --line: #262b33;
+    --text: #e9e6df;
+    --muted: #8d939e;
+    --accent: #ff5a36;
+    --accent-soft: rgba(255, 90, 54, .12);
+    --ok: #7fd1a0;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.55 var(--sans);
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  header { padding: 56px 0 36px; border-bottom: 1px solid var(--line); }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font: 600 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  h1 {
+    font-size: clamp(2rem, 5.5vw, 3.6rem); line-height: 1.05; letter-spacing: -.02em;
+    margin: 18px 0 22px; max-width: 16ch; text-wrap: balance;
+  }
+  #summary {
+    font-size: clamp(1.05rem, 2.1vw, 1.3rem); line-height: 1.6; max-width: 62ch; margin: 0;
+    min-height: 5em;
+  }
+  #summary b { color: var(--accent); font-weight: 600; }
+  .meter {
+    margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: baseline;
+    font: 13px/1.4 var(--mono); color: var(--muted);
+  }
+  .meter strong { font-size: 28px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .promise {
+    margin-top: 24px; padding: 14px 16px; border-left: 3px solid var(--ok);
+    background: rgba(127, 209, 160, .07); max-width: 70ch; font-size: 14.5px; color: #cfd6d1;
+  }
+
+  main { padding: 36px 0 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; min-width: 0; }
+  .card.wide { grid-column: 1 / -1; }
+  .card h2 { margin: 0 0 4px; font-size: 1.05rem; letter-spacing: -.005em; }
+  .card .why { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); }
+  dl { margin: 0; }
+  .row {
+    display: grid; grid-template-columns: minmax(110px, 38%) 1fr; gap: 10px;
+    padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px;
+  }
+  dt { color: var(--muted); }
+  dd { margin: 0; font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+  dd.na { color: #5d636d; font-style: italic; }
+  dd.hot { color: var(--accent); }
+
+  .fp {
+    font: 600 clamp(1.3rem, 4.5vw, 2.4rem)/1.1 var(--mono); color: var(--accent);
+    letter-spacing: .04em; margin: 6px 0 12px; overflow-wrap: anywhere;
+  }
+  button {
+    font: 600 14px/1 var(--sans); color: var(--text); background: var(--accent-soft);
+    border: 1px solid var(--accent); border-radius: 8px; padding: 11px 14px; cursor: pointer; margin-top: 12px;
+  }
+  button:hover { background: rgba(255, 90, 54, .22); }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .tips { padding: 20px 0 64px; }
+  .tips h2 { font-size: 1.5rem; margin: 24px 0 6px; }
+  .tips p.lead { color: var(--muted); margin: 0 0 16px; max-width: 62ch; }
+  .tips ol { margin: 0; padding-left: 1.2em; max-width: 70ch; }
+  .tips li { margin: 8px 0; }
+  footer { border-top: 1px solid var(--line); padding: 20px 0 40px; color: var(--muted); font-size: 13px; }
+
+  @media (max-width: 420px) {
+    .grid { grid-template-columns: 1fr; }
+    .row { grid-template-columns: 1fr; gap: 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot" aria-hidden="true"></span> Live uitgelezen uit jouw browser</span>
+    <h1>Dit weet deze pagina al over jou.</h1>
+    <p id="summary">Even kijken wie er binnenkomt…</p>
+    <div class="meter" aria-live="polite">
+      <span><strong id="count">0</strong> gegevens verzameld</span>
+      <span>in <strong id="secs">0,0</strong> seconden</span>
+      <span>zonder dat je ergens op hebt geklikt</span>
+    </div>
+    <p class="promise">
+      Deze pagina bewaart niets en stuurt niets naar een eigen server: alles hieronder wordt in jouw browser berekend en verdwijnt als je het tabblad sluit.
+      <span id="ipnote">Alleen voor je locatie wordt je IP-adres opgezocht bij een openbare IP-dienst.</span>
+      Een andere website hoeft je die belofte niet te doen.
+    </p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<section class="tips">
+  <div class="wrap">
+    <h2>Wat kun je hieraan doen?</h2>
+    <p class="lead">Je kunt niet onzichtbaar worden, maar wel een stuk minder herkenbaar.</p>
+    <ol>
+      <li><strong>Kies een browser die trackers standaard blokkeert</strong>, zoals Firefox, Brave of Safari, en zet de strengste bescherming aan.</li>
+      <li><strong>Installeer een contentblocker</strong> zoals uBlock Origin. Die houdt de meeste meekijkende scripts tegen.</li>
+      <li><strong>Klik op "weigeren"</strong> bij cookiemeldingen. Het kost een seconde en scheelt tientallen partijen.</li>
+      <li><strong>Geef locatie, camera en microfoon alleen per keer vrij</strong>, en ruim oude toestemmingen op in je browserinstellingen.</li>
+      <li><strong>Een VPN verbergt je IP-adres</strong>, maar niet je vingerafdruk. Je verplaatst je vertrouwen naar de VPN-aanbieder.</li>
+      <li><strong>Incognito helpt minder dan je denkt</strong>: het wist je sporen op je eigen apparaat, niet wat websites van je zien.</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Bedoeld als bewustwording. De broncode van deze pagina is volledig leesbaar via "Paginabron weergeven".</div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  // Zet ipLookup op false als je geen enkel verzoek naar een externe dienst wilt doen.
+  var CONFIG = { ipLookup: true };
+
+  var grid = document.getElementById('grid');
+  var countEl = document.getElementById('count');
+  var secsEl = document.getElementById('secs');
+  var summaryEl = document.getElementById('summary');
+  var t0 = performance.now();
+  var count = 0;
+  var S = {}; // feiten voor de samenvatting
+
+  var nf = new Intl.NumberFormat('nl-NL');
+
+  function isEmpty(v) { return v === null || v === undefined || v === ''; }
+
+  function setValue(dd, value, hot) {
+    var wasEmpty = dd.classList.contains('na') || dd.textContent === '';
+    if (isEmpty(value)) {
+      dd.textContent = 'niet uit te lezen';
+      dd.className = 'na';
+      return;
+    }
+    dd.textContent = String(value);
+    dd.className = hot ? 'hot' : '';
+    if (wasEmpty) {
+      count++;
+      countEl.textContent = nf.format(count);
+      if (!S.frozen) secsEl.textContent = ((performance.now() - t0) / 1000).toFixed(1).replace('.', ',');
+    }
+  }
+
+  function card(title, why, wide) {
+    var sec = document.createElement('section');
+    sec.className = 'card' + (wide ? ' wide' : '');
+    var h = document.createElement('h2'); h.textContent = title; sec.appendChild(h);
+    if (why) { var p = document.createElement('p'); p.className = 'why'; p.textContent = why; sec.appendChild(p); }
+    var dl = document.createElement('dl'); sec.appendChild(dl);
+    grid.appendChild(sec);
+    return {
+      el: sec,
+      add: function (label, value, hot) {
+        var row = document.createElement('div'); row.className = 'row';
+        var dt = document.createElement('dt'); dt.textContent = label;
+        var dd = document.createElement('dd');
+        row.appendChild(dt); row.appendChild(dd); dl.appendChild(row);
+        setValue(dd, value, hot);
+        return dd;
+      }
+    };
+  }
+
+  function safe(fn, fallback) { try { return fn(); } catch (e) { return fallback; } }
+
+  function hash(str) { // cyrb53
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return ('00000000' + (h2 >>> 0).toString(16)).slice(-8) + ('00000000' + (h1 >>> 0).toString(16)).slice(-8);
+  }
+
+  function mq(q) { return safe(function () { return window.matchMedia(q).matches; }, false); }
+
+  // ---------- Browser en besturingssysteem ----------
+  function parseUA(ua) {
+    var browser = 'Onbekende browser', os = 'onbekend systeem', m;
+    if ((m = ua.match(/Edg(?:e|A|iOS)?\/([\d]+)/))) browser = 'Microsoft Edge ' + m[1];
+    else if ((m = ua.match(/OPR\/([\d]+)/))) browser = 'Opera ' + m[1];
+    else if ((m = ua.match(/SamsungBrowser\/([\d]+)/))) browser = 'Samsung Internet ' + m[1];
+    else if ((m = ua.match(/(?:Firefox|FxiOS)\/([\d]+)/))) browser = 'Firefox ' + m[1];
+    else if ((m = ua.match(/(?:Chrome|CriOS)\/([\d]+)/))) browser = 'Chrome ' + m[1];
+    else if ((m = ua.match(/Version\/([\d]+).*Safari/))) browser = 'Safari ' + m[1];
+
+    if (/Windows NT 10/.test(ua)) os = 'Windows 10/11';
+    else if (/Windows/.test(ua)) os = 'Windows';
+    else if ((m = ua.match(/Android ([\d.]+)/))) os = 'Android ' + m[1];
+    else if ((m = ua.match(/(?:iPhone|iPad).*OS ([\d_]+)/))) os = (/iPad/.test(ua) ? 'iPadOS ' : 'iOS ') + m[1].replace(/_/g, '.');
+    else if (/Mac OS X/.test(ua)) os = 'macOS';
+    else if (/CrOS/.test(ua)) os = 'ChromeOS';
+    else if (/Linux/.test(ua)) os = 'Linux';
+    return { browser: browser, os: os };
+  }
+
+  var ua = navigator.userAgent || '';
+  var parsed = parseUA(ua);
+  S.browser = parsed.browser; S.os = parsed.os;
+
+  // ---------- 1. Netwerk ----------
+  var net = card('Waar je bent', 'Je IP-adres reist met elk verzoek mee. Daaruit volgt je provider en bij benadering je woonplaats of werkplek.');
+  var ddIp = net.add('IP-adres', CONFIG.ipLookup ? 'bezig…' : null);
+  var ddLoc = net.add('Vermoedelijke plaats', null);
+  var ddIsp = net.add('Provider of organisatie', null);
+  var ddCoord = net.add('Coördinaten (ongeveer)', null);
+  var ddVpn = net.add('Klopt dit met je tijdzone?', null);
+  var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  net.add('Soort verbinding', conn && conn.effectiveType ? conn.effectiveType.toUpperCase() + (conn.type ? ' (' + conn.type + ')' : '') : null);
+  net.add('Geschatte snelheid', conn && conn.downlink ? String(conn.downlink).replace('.', ',') + ' Mbit/s' : null);
+  net.add('Databesparing aan', conn && typeof conn.saveData === 'boolean' ? (conn.saveData ? 'ja' : 'nee') : null);
+  net.add('Online', navigator.onLine ? 'ja' : 'nee');
+
+  var browserTz = safe(function () { return Intl.DateTimeFormat().resolvedOptions().timeZone; }, null);
+
+  function fetchJson(url, ms) {
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, ms);
+    return fetch(url, { signal: ctrl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .finally(function () { clearTimeout(timer); });
+  }
+
+  function showIp(d) {
+    setValue(ddIp, d.ip, true);
+    setValue(ddLoc, [d.city, d.region, d.country].filter(Boolean).join(', '), true);
+    setValue(ddIsp, d.isp);
+    if (typeof d.lat === 'number' && typeof d.lon === 'number') {
+      setValue(ddCoord, d.lat.toFixed(3) + ', ' + d.lon.toFixed(3));
+    }
+    if (d.tz && browserTz) {
+      setValue(ddVpn, d.tz === browserTz
+        ? 'ja, beide ' + browserTz
+        : 'nee: IP zegt ' + d.tz + ', je apparaat zegt ' + browserTz + ' (VPN of op reis?)', d.tz !== browserTz);
+    }
+    S.city = d.city; S.country = d.country; S.isp = d.isp;
+    renderSummary();
+  }
+
+  if (CONFIG.ipLookup && window.fetch && window.AbortController) {
+    fetchJson('https://ipwho.is/', 6000)
+      .then(function (j) {
+        if (!j || j.success === false) throw new Error('fail');
+        return { ip: j.ip, city: j.city, region: j.region, country: j.country, lat: j.latitude, lon: j.longitude,
+                 isp: j.connection && (j.connection.isp || j.connection.org), tz: j.timezone && j.timezone.id };
+      })
+      .catch(function () {
+        return fetchJson('https://ipapi.co/json/', 6000).then(function (j) {
+          if (!j || j.error) throw new Error('fail');
+          return { ip: j.ip, city: j.city, region: j.region, country: j.country_name, lat: j.latitude, lon: j.longitude,
+                   isp: j.org, tz: j.timezone };
+        });
+      })
+      .then(showIp)
+      .catch(function () {
+        ddIp.textContent = 'opzoeken geblokkeerd (goed bezig: je blokkeert dit soort verzoeken)';
+        ddIp.className = 'na';
+        S.ipBlocked = true; renderSummary();
+      });
+  } else {
+    document.getElementById('ipnote').textContent = '';
+  }
+
+  // ---------- 2. Apparaat ----------
+  var dev = card('Je apparaat', 'Je browser vertelt ongevraagd op welke hardware hij draait. Handig voor websites, en voor wie je wil herkennen.');
+  dev.add('Browser', parsed.browser, true);
+  var ddOs = dev.add('Besturingssysteem', parsed.os, true);
+  var ddModel = dev.add('Model / architectuur', null);
+  dev.add('Processorkernen', navigator.hardwareConcurrency || null);
+  dev.add('Werkgeheugen (minimaal)', navigator.deviceMemory ? navigator.deviceMemory + ' GB' : null);
+
+  var gpu = safe(function () {
+    var c = document.createElement('canvas');
+    var gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+    if (!gl) return null;
+    var ext = gl.getExtension('WEBGL_debug_renderer_info');
+    return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  }, null);
+  dev.add('Videokaart', gpu, true);
+  dev.add('Aanraakscherm', navigator.maxTouchPoints > 0 ? 'ja, ' + navigator.maxTouchPoints + ' vingers tegelijk' : 'nee');
+  dev.add('Aanwijzer', mq('(pointer: coarse)') ? 'vinger' : mq('(pointer: fine)') ? 'muis of trackpad' : null);
+  var ddBat = dev.add('Accu', null);
+  var ddMedia = dev.add('Camera\'s en microfoons', null);
+  dev.add('Volledige user-agent', ua);
+
+  if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+    navigator.userAgentData.getHighEntropyValues(['platformVersion', 'model', 'architecture', 'bitness'])
+      .then(function (h) {
+        var bits = [h.model, h.architecture && (h.architecture + (h.bitness ? ' ' + h.bitness + '-bit' : ''))].filter(Boolean).join(' · ');
+        setValue(ddModel, bits);
+        if (navigator.userAgentData.platform && h.platformVersion) {
+          var name = navigator.userAgentData.platform;
+          if (name === 'Windows') {
+            name = parseInt(h.platformVersion, 10) >= 13 ? 'Windows 11' : 'Windows 10';
+            setValue(ddOs, name, true);
+          } else {
+            setValue(ddOs, name + ' ' + h.platformVersion, true);
+          }
+          S.os = name; renderSummary();
+        }
+      }).catch(function () {});
+  }
+
+  if (navigator.getBattery) {
+    navigator.getBattery().then(function (b) {
+      function upd() {
+        var pct = Math.round(b.level * 100);
+        setValue(ddBat, pct + '% · ' + (b.charging ? 'aan de lader' : 'op de accu'));
+        S.battery = pct; S.charging = b.charging; renderSummary();
+      }
+      upd();
+      b.addEventListener('levelchange', upd);
+      b.addEventListener('chargingchange', upd);
+    }).catch(function () {});
+  }
+
+  if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+    navigator.mediaDevices.enumerateDevices().then(function (list) {
+      var n = { videoinput: 0, audioinput: 0, audiooutput: 0 };
+      list.forEach(function (d) { if (n[d.kind] !== undefined) n[d.kind]++; });
+      setValue(ddMedia, n.videoinput + ' camera · ' + n.audioinput + ' microfoon · ' + n.audiooutput + ' speaker');
+    }).catch(function () {});
+  }
+
+  // ---------- 3. Scherm ----------
+  var scr = card('Je scherm', 'De exacte maten van je scherm en venster zijn verrassend persoonlijk, zeker in combinatie met de rest.');
+  var dpr = window.devicePixelRatio || 1;
+  scr.add('Schermresolutie', screen.width + ' × ' + screen.height + ' px');
+  scr.add('Bruikbaar deel', screen.availWidth + ' × ' + screen.availHeight + ' px');
+  var ddWin = scr.add('Browservenster nu', window.innerWidth + ' × ' + window.innerHeight + ' px');
+  scr.add('Pixeldichtheid', String(dpr).replace('.', ',') + '×');
+  scr.add('Kleurdiepte', screen.colorDepth ? screen.colorDepth + ' bit' : null);
+  scr.add('Breed kleurbereik / HDR', (mq('(color-gamut: p3)') ? 'P3' : 'sRGB') + (mq('(dynamic-range: high)') ? ' · HDR' : ''));
+  scr.add('Stand', safe(function () { return screen.orientation.type.indexOf('portrait') === 0 ? 'staand' : 'liggend'; }, null));
+  scr.add('Tweede scherm', typeof screen.isExtended === 'boolean' ? (screen.isExtended ? 'ja' : 'nee') : null);
+  window.addEventListener('resize', function () { setValue(ddWin, window.innerWidth + ' × ' + window.innerHeight + ' px'); });
+  S.screen = screen.width + ' × ' + screen.height;
+
+  // ---------- 4. Taal en tijd ----------
+  var loc = card('Je taal en tijd', 'Hieruit valt af te leiden waar je vandaan komt en wanneer je wakker bent, ook als je je IP-adres verbergt.');
+  var langs = navigator.languages && navigator.languages.length ? navigator.languages.join(', ') : navigator.language;
+  loc.add('Talen in volgorde', langs, true);
+  loc.add('Tijdzone', browserTz);
+  var ddTime = loc.add('Jouw lokale tijd', '');
+  var off = -new Date().getTimezoneOffset();
+  loc.add('Verschil met UTC', (off >= 0 ? '+' : '−') + String(Math.abs(off) / 60).replace('.', ',') + ' uur');
+  var ro = safe(function () { return Intl.DateTimeFormat().resolvedOptions(); }, {});
+  loc.add('Regio-instelling', ro.locale || null);
+  loc.add('Kalender / cijfers', ro.calendar ? ro.calendar + ' / ' + ro.numberingSystem : null);
+  function tick() {
+    var now = new Date();
+    setValue(ddTime, now.toLocaleString('nl-NL', { weekday: 'long', hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+    S.time = now.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+  }
+  tick(); setInterval(tick, 1000);
+
+  // ---------- 5. Voorkeuren ----------
+  var pref = card('Je voorkeuren', 'Instellingen die je voor je eigen gemak koos, zeggen iets over jou. Sommige hinten zelfs naar gezondheid.');
+  pref.add('Kleurthema', mq('(prefers-color-scheme: dark)') ? 'donker' : 'licht');
+  pref.add('Minder beweging', mq('(prefers-reduced-motion: reduce)') ? 'ja (kan duiden op gevoeligheid voor beweging)' : 'nee');
+  pref.add('Meer contrast', mq('(prefers-contrast: more)') ? 'ja' : 'nee');
+  pref.add('Geforceerde kleuren', mq('(forced-colors: active)') ? 'ja' : 'nee');
+  pref.add('Standaard lettergrootte', safe(function () {
+    var d = document.createElement('div'); d.style.cssText = 'font-size:1rem;position:absolute;visibility:hidden';
+    document.documentElement.appendChild(d);
+    var v = getComputedStyle(d).fontSize; d.remove(); return v === '16px' ? '16px (standaard)' : v + ' (aangepast)';
+  }, null));
+  pref.add('"Niet volgen" verzonden', navigator.doNotTrack === '1' ? 'ja' : 'nee');
+  pref.add('Global Privacy Control', typeof navigator.globalPrivacyControl === 'boolean' ? (navigator.globalPrivacyControl ? 'ja' : 'nee') : null);
+  pref.add('Cookies toegestaan', navigator.cookieEnabled ? 'ja' : 'nee');
+  var ddAd = pref.add('Advertentieblokker', 'bezig…');
+  pref.add('Ingebouwde pdf-lezer', typeof navigator.pdfViewerEnabled === 'boolean' ? (navigator.pdfViewerEnabled ? 'ja' : 'nee') : null);
+  pref.add('Geautomatiseerde browser', navigator.webdriver ? 'ja' : 'nee');
+
+  (function () {
+    var bait = document.createElement('div');
+    bait.className = 'adsbox ad-banner adsbygoogle ad-placement';
+    bait.style.cssText = 'position:absolute;left:-9999px;width:10px;height:10px';
+    document.body.appendChild(bait);
+    setTimeout(function () {
+      var blocked = bait.offsetHeight === 0 || getComputedStyle(bait).display === 'none';
+      setValue(ddAd, blocked ? 'waarschijnlijk ja' : 'niet gezien');
+      S.adblock = blocked; bait.remove();
+    }, 300);
+  })();
+
+  // ---------- 6. Toestemmingen ----------
+  var perm = card('Wat je eerder toestond', 'Zonder iets te vragen is te zien welke deuren je voor deze site al open of dicht hebt gezet.');
+  var permNames = [['geolocation', 'Locatie'], ['camera', 'Camera'], ['microphone', 'Microfoon'], ['notifications', 'Meldingen'], ['clipboard-read', 'Klembord lezen']];
+  var stateNl = { granted: 'toegestaan', denied: 'geblokkeerd', prompt: 'nog niet gevraagd' };
+  permNames.forEach(function (p) {
+    var dd = perm.add(p[1], null);
+    if (navigator.permissions && navigator.permissions.query) {
+      safe(function () {
+        navigator.permissions.query({ name: p[0] }).then(function (r) {
+          setValue(dd, stateNl[r.state] || r.state, r.state === 'granted');
+        }).catch(function () {});
+      });
+    }
+  });
+  var geoBtn = document.createElement('button');
+  geoBtn.type = 'button';
+  geoBtn.textContent = 'Laat zien wat "Toestaan" prijsgeeft';
+  var ddGeo = perm.add('Exacte locatie', 'alleen na jouw klik');
+  perm.el.appendChild(geoBtn);
+  geoBtn.addEventListener('click', function () {
+    if (!navigator.geolocation) { setValue(ddGeo, null); return; }
+    ddGeo.textContent = 'wacht op je keuze…';
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      setValue(ddGeo, pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5) +
+        ' (op ' + Math.round(pos.coords.accuracy) + ' meter nauwkeurig)', true);
+    }, function () {
+      ddGeo.textContent = 'geweigerd. Verstandig.'; ddGeo.className = '';
+    }, { enableHighAccuracy: true, timeout: 15000 });
+  });
+
+  // ---------- 7. Gedrag ----------
+  var beh = card('Wat je hier doet', 'Elke beweging is te volgen. Zo ontstaan heatmaps, schermopnames en profielen van je aandacht.');
+  beh.add('Je kwam van', document.referrer || 'rechtstreeks, of je browser verbergt het');
+  beh.add('Pagina\'s in dit tabblad', history.length);
+  var ddStay = beh.add('Tijd op deze pagina', '0 s');
+  var ddMouse = beh.add('Afstand met je muis', '0 cm');
+  var ddPos = beh.add('Laatste muispositie', null);
+  var ddClicks = beh.add('Klikken en tikken', '0');
+  var ddKeys = beh.add('Toetsaanslagen', '0');
+  var ddScroll = beh.add('Hoe ver gescrold', '0%');
+  var ddTabs = beh.add('Keer weggeklikt', '0');
+  var ddCopy = beh.add('Laatst gekopieerd', 'nog niets');
+
+  var dist = 0, lastX = null, lastY = null, clicks = 0, keys = 0, maxScroll = 0, away = 0, dirty = false;
+  window.addEventListener('pointermove', function (e) {
+    if (lastX !== null) dist += Math.hypot(e.clientX - lastX, e.clientY - lastY);
+    lastX = e.clientX; lastY = e.clientY; dirty = true;
+  }, { passive: true });
+  window.addEventListener('pointerdown', function () { clicks++; setValue(ddClicks, clicks); }, { passive: true });
+  window.addEventListener('keydown', function () { keys++; setValue(ddKeys, keys + ' (welke toetsen zou ook kunnen)'); });
+  window.addEventListener('scroll', function () {
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = h > 0 ? Math.round(window.scrollY / h * 100) : 100;
+    if (pct > maxScroll) { maxScroll = Math.min(pct, 100); setValue(ddScroll, maxScroll + '%'); }
+  }, { passive: true });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { away++; setValue(ddTabs, away + '× naar een ander tabblad of venster'); }
+  });
+  document.addEventListener('copy', function () {
+    var t = String(window.getSelection() || '').trim();
+    if (t) setValue(ddCopy, '"' + (t.length > 80 ? t.slice(0, 80) + '…' : t) + '"', true);
+  });
+  setInterval(function () {
+    var s = Math.round((performance.now() - t0) / 1000);
+    setValue(ddStay, s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60) + ' s');
+    if (dirty) {
+      setValue(ddMouse, nf.format(Math.round(dist / 96 * 2.54)) + ' cm');
+      setValue(ddPos, Math.round(lastX) + ', ' + Math.round(lastY));
+      dirty = false;
+    }
+  }, 500);
+
+  // ---------- 8. Geheugen ----------
+  var mem = card('Of je hier eerder was', 'Een website kan een briefje in je browser achterlaten. Dit briefje blijft op jouw apparaat; bij trackers gaat het naar hun server.');
+  var visits = null, first = null;
+  try {
+    var raw = JSON.parse(localStorage.getItem('wakeup_visits') || 'null') || { n: 0, first: Date.now() };
+    raw.n++; visits = raw.n; first = raw.first;
+    localStorage.setItem('wakeup_visits', JSON.stringify(raw));
+  } catch (e) {}
+  mem.add('Aantal bezoeken', visits, visits > 1);
+  mem.add('Eerste bezoek', first ? new Date(first).toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' }) : null);
+  mem.add('Opslag beschikbaar', visits !== null ? 'ja' : 'nee, geblokkeerd');
+  var ddQuota = mem.add('Ruimte die een site mag vullen', null);
+  if (navigator.storage && navigator.storage.estimate) {
+    navigator.storage.estimate().then(function (e) {
+      if (e && e.quota) setValue(ddQuota, nf.format(Math.round(e.quota / 1e9)) + ' GB');
+    }).catch(function () {});
+  }
+  S.visits = visits;
+
+  // ---------- 9. Vingerafdruk ----------
+  var canvasHash = safe(function () {
+    var c = document.createElement('canvas'); c.width = 260; c.height = 60;
+    var x = c.getContext('2d');
+    x.textBaseline = 'top'; x.font = '16px Arial';
+    x.fillStyle = '#f60'; x.fillRect(100, 5, 80, 30);
+    x.fillStyle = '#069'; x.fillText('Wie ben jij? \u{1F440} 0123', 4, 8);
+    x.fillStyle = 'rgba(102,204,0,.7)'; x.font = '18px Georgia'; x.fillText('Wie ben jij? \u{1F440} 0123', 8, 28);
+    x.globalCompositeOperation = 'multiply';
+    x.fillStyle = 'rgb(255,0,255)'; x.beginPath(); x.arc(50, 30, 25, 0, Math.PI * 2); x.fill();
+    return hash(c.toDataURL());
+  }, null);
+
+  var fonts = safe(function () {
+    var list = ['Arial', 'Helvetica Neue', 'Segoe UI', 'Calibri', 'Cambria', 'Consolas', 'Menlo', 'Monaco', 'SF Pro Text',
+      'Roboto', 'Ubuntu', 'DejaVu Sans', 'Noto Sans', 'Comic Sans MS', 'Impact', 'Georgia', 'Verdana', 'Tahoma',
+      'Trebuchet MS', 'Courier New', 'Times New Roman', 'Futura', 'Gill Sans', 'Optima', 'Palatino', 'Garamond',
+      'Avenir', 'Avenir Next', 'Fira Code', 'JetBrains Mono', 'Source Sans Pro', 'Open Sans', 'Lato', 'Montserrat',
+      'Myriad Pro', 'Proxima Nova', 'Adobe Garamond Pro', 'MS Gothic', 'Malgun Gothic', 'PingFang SC'];
+    var bases = ['monospace', 'sans-serif', 'serif'];
+    var ctx = document.createElement('canvas').getContext('2d');
+    var probe = 'mmmmmmmmmmlli WwQq@#0O';
+    var baseW = {};
+    bases.forEach(function (b) { ctx.font = '72px ' + b; baseW[b] = ctx.measureText(probe).width; });
+    return list.filter(function (f) {
+      return bases.some(function (b) {
+        ctx.font = '72px "' + f + '",' + b;
+        return ctx.measureText(probe).width !== baseW[b];
+      });
+    });
+  }, []);
+
+  var voices = safe(function () { return window.speechSynthesis ? speechSynthesis.getVoices().length : 0; }, 0);
+
+  var fpParts = [ua, langs, browserTz, screen.width, screen.height, screen.colorDepth, dpr, navigator.hardwareConcurrency,
+    navigator.deviceMemory, navigator.maxTouchPoints, gpu, canvasHash, fonts.join('|'), navigator.platform,
+    mq('(prefers-color-scheme: dark)'), mq('(color-gamut: p3)')];
+  var fp = hash(fpParts.join('~'));
+  S.fp = fp;
+
+  var fpc = card('Je digitale vingerafdruk',
+    'Al het bovenstaande samen levert een code op die voor bijna iedereen anders is. Die werkt zonder cookies, ook in een incognitovenster, en je kunt hem niet wissen.', true);
+  var fpEl = document.createElement('div'); fpEl.className = 'fp';
+  fpEl.textContent = fp.match(/.{4}/g).join('-').toUpperCase();
+  fpc.el.insertBefore(fpEl, fpc.el.querySelector('dl'));
+  count++; countEl.textContent = nf.format(count);
+  fpc.add('Tekenproef (canvas)', canvasHash);
+  fpc.add('Herkende lettertypen', fonts.length ? fonts.length + ': ' + fonts.join(', ') : null);
+  fpc.add('Voorleesstemmen', voices ? voices + ' geïnstalleerd' : null);
+  fpc.add('Gebruikte kenmerken', fpParts.filter(function (p) { return !isEmpty(p); }).length + ' van de ' + fpParts.length);
+
+  // ---------- Samenvatting ----------
+  function b(t) { var e = document.createElement('b'); e.textContent = t; return e; }
+  function renderSummary() {
+    var parts = [];
+    function say() { for (var i = 0; i < arguments.length; i++) parts.push(arguments[i]); }
+    if (S.city) say('Je zit vermoedelijk in of rond ', b(S.city), S.country ? ' (' + S.country + ')' : '', S.isp ? ', online via ' : '', S.isp ? b(S.isp) : '', '. ');
+    else if (S.ipBlocked) say('Je locatie houd je netjes verborgen. ');
+    say('Je kijkt met ', b(S.browser), ' op ', b(S.os), ', op een scherm van ', b(S.screen), ' pixels. ');
+    if (S.time) say('Het is bij jou ', b(S.time), '. ');
+    if (typeof S.battery === 'number') say('Je accu staat op ', b(S.battery + '%'), S.charging ? ' en hangt aan de lader. ' : '. ');
+    if (S.visits > 1) say('Dit is je ', b(S.visits + 'e'), ' bezoek. ');
+    if (S.fp) say('En tussen miljoenen andere bezoekers herken ik je terug als ', b(S.fp.slice(0, 8).toUpperCase()), '.');
+    summaryEl.textContent = '';
+    parts.forEach(function (p) { summaryEl.appendChild(typeof p === 'string' ? document.createTextNode(p) : p); });
+  }
+  renderSummary();
+  setInterval(renderSummary, 30000);
+
+  // Teller "in x seconden" bevriest na de eerste ronde; gedrag telt daarna gewoon door.
+  setTimeout(function () { S.frozen = true; }, 2500);
+})();
+</script>
+</body>
+</html>
