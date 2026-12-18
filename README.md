@@ -2,6 +2,7 @@
 
 Persoonlijke site via GitHub Pages. Elke map is een eigen project:
 
+- [`zany/`](https://tommyseijkens.github.io/zany/): Zany of niet?, hardstyle introquiz: hoor een fragment, raad de plaat, deel je score en daag iemand uit met dezelfde ronde
 - [`ober/`](https://tommyseijkens.github.io/ober/): Ober!, partyspel om de beurt: je telefoon is een dienblad vol bier, doe een maffe opdracht zonder te knoeien, meedoen via QR-code
 - [`flapstok/`](https://tommyseijkens.github.io/flapstok/): Flapstok, partyspel om de beurt: één vogel, vlieg drie poortjes en kies daarna een val voor de volgende speler, meedoen via QR-code
 - [`bitterbal/`](https://tommyseijkens.github.io/bitterbal/): Hete Bitterbal, partyspel om de beurt: twaalf bitterballen, één is heet, pak wat je durft en schuif de schaal door, meedoen via QR-code

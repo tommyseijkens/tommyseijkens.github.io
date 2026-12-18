@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0714">
+<title>Zany of niet? De hardstyle introquiz</title>
+<meta name="description" content="Hoor een fragment, raad de plaat. Tien tracks van Zany, Donkey Rollers en Southstylers. Hoe sneller je het weet, hoe meer punten.">
+<meta property="og:title" content="Zany of niet? De hardstyle introquiz">
+<meta property="og:description" content="Hoor een fragment, raad de plaat. Kun jij mijn score verslaan?">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0714'/%3E%3Cpath d='M24 26h52L40 74h36' fill='none' stroke='%23c6ff3d' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#0b0714;--bg2:#150d26;--card:#1d1335;--line:#34235c;--ink:#f6f2ff;--mut:#a99bc9;--acid:#c6ff3d;--pink:#ff2e88;--ok:#3ddc84;--bad:#ff4d5e;--warn:#ffc83d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#2a1552 0%,var(--bg) 62%) fixed var(--bg);color:var(--ink);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+main{max-width:460px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));min-height:100%;display:flex;flex-direction:column}
+section{display:none;flex:1;flex-direction:column}
+section.on{display:flex}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--acid);outline-offset:2px}
+.mut{color:var(--mut)}
+.btn{display:block;width:100%;min-height:58px;border-radius:18px;background:var(--acid);color:#141c00;font-weight:900;font-size:19px;padding:0 18px;box-shadow:0 5px 0 #7da300;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #7da300}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:0 5px 0 #0d0819;border:2px solid var(--line)}
+.btn.pink{background:var(--pink);color:#fff;box-shadow:0 5px 0 #a30f52}
+.stack{display:grid;gap:12px}
+
+/* start */
+.hero{text-align:center;padding:34px 0 26px}
+h1{font-size:58px;line-height:.9;margin:0;font-weight:900;letter-spacing:-.03em;font-style:italic;text-transform:uppercase}
+h1 em{display:block;color:var(--acid);font-style:italic;text-shadow:0 0 26px rgba(198,255,61,.45)}
+.hero p{margin-top:16px;font-size:18px;color:var(--mut)}
+.dare{background:linear-gradient(135deg,#3a0f3f,#26124d);border:2px solid var(--pink);border-radius:18px;padding:16px;text-align:center;margin-bottom:16px}
+.dare b{display:block;font-size:34px;color:var(--pink);line-height:1.1}
+.how{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:10px;color:var(--mut);font-size:16px}
+.how li{display:flex;gap:12px;align-items:center}
+.how i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-weight:900;color:var(--acid)}
+.foot{margin-top:auto;padding-top:26px;text-align:center;font-size:13px;color:var(--mut);opacity:.8}
+.best{text-align:center;margin-top:14px;color:var(--mut);font-size:15px;min-height:1.4em}
+
+/* spel */
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px}
+.top .sc{color:var(--acid);font-size:20px;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:5px;margin:10px 0 0}
+.dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.dots i.g{background:var(--ok)}.dots i.y{background:var(--warn)}.dots i.r{background:var(--bad)}.dots i.s{background:#6b5f85}.dots i.cur{background:var(--ink)}
+.deck{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 0;min-height:230px}
+.disc{position:relative;width:176px;height:176px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#0b0714 0 17%,var(--acid) 17.5% 19%,#120a22 19.5% 100%);border:3px solid var(--line);display:grid;place-items:center;box-shadow:0 0 0 0 rgba(198,255,61,.5)}
+.disc.play{animation:kick .4s infinite;border-color:var(--acid)}
+@keyframes kick{0%{transform:scale(1.06);box-shadow:0 0 0 0 rgba(198,255,61,.55)}100%{transform:scale(1);box-shadow:0 0 0 26px rgba(198,255,61,0)}}
+.disc svg{width:62px;height:62px;fill:var(--ink)}
+.disc.play svg,.disc.load svg{display:none}
+.bars{display:none;gap:6px;align-items:flex-end;height:60px}
+.disc.play .bars{display:flex}
+.bars b{width:9px;border-radius:4px;background:var(--acid);animation:eq .4s infinite alternate ease-in-out}
+.bars b:nth-child(1){height:30%;animation-delay:-.1s}.bars b:nth-child(2){height:90%;animation-delay:-.3s}.bars b:nth-child(3){height:55%}.bars b:nth-child(4){height:100%;animation-delay:-.2s}.bars b:nth-child(5){height:40%;animation-delay:-.35s}
+@keyframes eq{to{height:18%}}
+.spin{display:none;width:44px;height:44px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--acid);animation:rot .8s linear infinite}
+.disc.load .spin{display:block}
+@keyframes rot{to{transform:rotate(360deg)}}
+.worth{margin-top:16px;font-weight:900;font-size:22px;text-align:center;min-height:62px}
+.worth small{display:block;font-size:14px;font-weight:600;color:var(--mut)}
+.combo{color:var(--pink)}
+.more{margin:0 auto 12px;background:none;color:var(--mut);text-decoration:underline;font-size:16px;padding:10px 14px;min-height:44px}
+.more[disabled]{opacity:.35;text-decoration:none}
+.opts{display:grid;gap:10px}
+.opt{min-height:58px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:18px;padding:8px 14px;text-align:center;line-height:1.2;transition:transform .08s}
+.opt:active{transform:scale(.98)}
+.opt[disabled]{cursor:default}
+.opt.ok{background:#11452b;border-color:var(--ok)}
+.opt.no{background:#4d141c;border-color:var(--bad);animation:shake .3s}
+.opt.dim{opacity:.4}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.reveal{text-align:center;min-height:54px;margin:12px 0}
+.reveal b{display:block;font-size:22px}
+.reveal .gain{color:var(--acid)}.reveal .gain.zero{color:var(--bad)}
+#next{visibility:hidden}
+#next.on{visibility:visible}
+body.flash{animation:fl .35s}
+@keyframes fl{0%{background-color:#2c3d00}}
+
+/* eind */
+.end{text-align:center;padding-top:22px}
+.end .big{font-size:84px;font-weight:900;line-height:1;color:var(--acid);font-style:italic;font-variant-numeric:tabular-nums;text-shadow:0 0 30px rgba(198,255,61,.4)}
+.end .rank{font-size:24px;font-weight:900;margin-top:6px}
+.grid{font-size:26px;letter-spacing:2px;margin:18px 0 6px}
+.verdict{border-radius:18px;padding:14px;margin:14px 0 0;font-weight:800;font-size:18px;background:var(--card);border:2px solid var(--line)}
+.verdict.win{border-color:var(--ok)}.verdict.lose{border-color:var(--bad)}
+.end .stack{margin-top:22px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#150d26;font-weight:800;padding:12px 18px;border-radius:14px;opacity:0;transition:.2s;pointer-events:none;max-width:90%}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-height:640px){.disc{width:130px;height:130px}.deck{min-height:180px}h1{font-size:48px}.hero{padding:18px 0}}
+@media (prefers-reduced-motion:reduce){.disc.play,.bars b,body.flash{animation:none}}
+</style>
+</head>
+<body>
+<main>
+
+<section id="s-start" class="on">
+  <div class="hero">
+    <h1>Zany <em>of niet?</em></h1>
+    <p>Hoor een fragment. Raad de plaat.</p>
+  </div>
+  <div id="dare" class="dare" hidden>
+    <p>Je bent uitgedaagd. Te verslaan:</p>
+    <b id="dareScore"></b>
+    <p class="mut">Jij krijgt exact dezelfde tien fragmenten.</p>
+  </div>
+  <div class="stack">
+    <button class="btn" id="bPlay">Speel</button>
+    <button class="btn alt" id="bDaily">Ronde van vandaag</button>
+  </div>
+  <p class="best" id="best"></p>
+  <ul class="how">
+    <li><i>1</i><span>Je hoort 1 seconde. Weet je het? Tik de titel aan.</span></li>
+    <li><i>2</i><span>Twijfel je? Luister langer, maar dat kost punten.</span></li>
+    <li><i>3</i><span>Daag daarna iemand uit met jouw score.</span></li>
+  </ul>
+  <p class="foot">Fanproject, niet verbonden aan Zany. Fragmenten: previews van Apple Music. Zet je geluid aan.</p>
+</section>
+
+<section id="s-game">
+  <div class="top"><span id="qn"></span><span class="sc" id="sc">0</span></div>
+  <div class="dots" id="dots"></div>
+  <div class="deck">
+    <button class="disc" id="disc" aria-label="Fragment afspelen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      <span class="bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span>
+      <span class="spin" aria-hidden="true"></span>
+    </button>
+    <p class="worth" id="worth" aria-live="polite"></p>
+  </div>
+  <button class="more" id="more"></button>
+  <div class="opts" id="opts"></div>
+  <div class="reveal" id="reveal" aria-live="polite"></div>
+  <button class="btn" id="next">Volgende</button>
+</section>
+
+<section id="s-end">
+  <div class="end">
+    <p class="mut" id="endLabel">Jouw score</p>
+    <p class="big" id="endScore">0</p>
+    <p class="rank" id="endRank"></p>
+    <p class="grid" id="endGrid"></p>
+    <p class="mut" id="endSub"></p>
+    <p class="verdict" id="verdict" hidden></p>
+    <div class="stack">
+      <button class="btn pink" id="bShare">Daag iemand uit</button>
+      <button class="btn alt" id="bAgain">Nog een ronde</button>
+    </div>
+  </div>
+</section>
+
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- tracks: [Apple-id, artiest, titel, previewpad] ---------- */
+var CDN='https://audio-ssl.itunes.apple.com/itunes-assets/', EXT='.plus.aac.p.m4a';
+var T=[
+[257326174,'DV8 & Zany','Nothing Else Matters','AudioPreview125/v4/85/a7/4e/85a74ee0-c4cd-aa5b-1e8e-6d86fedfa295/mzaf_10903507462563662418'],
+[260276740,'Zany','Science & Religion','AudioPreview125/v4/2c/8a/9c/2c8a9c46-f68c-8037-023d-da54ac9515d4/mzaf_2209099744353355897'],
+[1246273414,'Zany','Maximum Force','AudioPreview125/v4/c8/da/bc/c8dabc64-72ab-92e4-2c98-1fac845c037b/mzaf_15988094136897572609'],
+[413145928,'Zany & Brennan Heart','Bang the Bass','AudioPreview125/v4/e8/0c/5c/e80c5cc7-0362-46d2-b0cd-076cdf79a207/mzaf_18236801162140122387'],
+[373744618,'Noisecontrollers & Zany','Paranoid','AudioPreview115/v4/b2/f8/fe/b2f8fe0c-750c-ffdf-141f-a0c52985569a/mzaf_10474091904031196174'],
+[212956615,'Zany & Tatanka','Front 2 Back','Music/v4/37/25/2e/37252e8a-499f-8df5-1ad5-96e50085f6db/mzaf_8511840568147808016'],
+[297688756,'The Beholder & Zany','Bleeding for the Harder Styles','AudioPreview125/v4/41/f2/8c/41f28c51-298c-0da7-b7b9-249539c1111a/mzaf_9555420349265730580'],
+[465662184,'Zany & Max Enforcer','Sound Intense City','AudioPreview71/v4/90/50/97/90509762-99fa-3f61-dcc9-6accdc656be0/mzaf_8403718156690979761'],
+[211594206,'Zany','Volt','AudioPreview115/v4/77/63/75/776375fe-d933-c492-7614-792968454bf5/mzaf_1675554114691927583'],
+[257326228,'DV8 & Zany','Fever','Music/v4/1a/f7/2b/1af72b43-6373-d890-71f8-6c803d9fa21f/mzaf_7980662033725880464'],
+[400285887,'Zany ft. MC DV8','Distorted','AudioPreview71/v4/93/a6/66/93a66645-0007-87f8-e4be-aaf189e4a598/mzaf_8169507547355427807'],
+[339320481,'Zany','Do You Want Heavy','AudioPreview221/v4/bb/ae/19/bbae19b3-5bdf-9d86-8fa9-efef863d5d87/mzaf_12777090034817063551'],
+[279677610,'Zany & The Prophet','384.000','AudioPreview115/v4/9e/e3/c6/9ee3c6c5-4c8e-0b90-0e24-f3c6f4b226df/mzaf_14285648522957975664'],
+[439860132,'Zany & Ran-D','Son of Torture','AudioPreview115/v4/cf/ad/f2/cfadf289-4084-ed68-1363-2b295ec8218c/mzaf_17690263786038661611'],
+[589393281,'Zany & B-Front','Victims of the Same World','Music/v4/87/9c/83/879c8376-0698-5a17-6065-71d57125c75d/mzaf_6606298419522473707'],
+[735121423,'Neophyte & Zany','Gas Erop!','AudioPreview125/v4/ad/10/c2/ad10c299-6592-b218-89f4-f5cc262e6870/mzaf_2453702695725533419'],
+[1339778187,'Zany & DV8','Vreet Spirit','AudioPreview115/v4/03/2a/b3/032ab34d-ef2f-5348-7fe8-f28a944b03cf/mzaf_2334193892992943641'],
+[279677644,'Zany & DV8','The Anthem','AudioPreview115/v4/9f/b2/d5/9fb2d587-9d43-3d1e-b9bc-34c92bb7c3bb/mzaf_4360966441449158363'],
+[319930260,'DV8 & Zany','Break Away','AudioPreview19/v4/d8/b6/1d/d8b61d76-36ba-56c6-638b-c506c9838864/mzaf_6491112894510121260'],
+[1246270521,'DJ Zany (Technoboy Remix)','Sky High','AudioPreview125/v4/17/ac/9b/17ac9bf7-d571-c329-c7ed-bd5ac7c1aa38/mzaf_14193254388559576129'],
+[1873526520,'Zany (Adaro & Phrantic Remix)','Pillz','AudioPreview211/v4/66/87/8d/66878db2-dedd-93fa-14db-87943551de93/mzaf_17318432870841293370'],
+[1067789876,'Zany (Noisecontrollers Remix)','Thugs','AudioPreview115/v4/60/af/03/60af0301-301b-c1cc-d245-6c6bfac4031b/mzaf_16332455451969773596'],
+[400276728,'Zany','Be on Your Way','AudioPreview115/v4/9e/66/20/9e6620f4-cc3a-4dc8-1eaa-2d006fbfec56/mzaf_14753837845904440860'],
+[311013816,'Zany & The Pitcher','Guardian Angel','AudioPreview115/v4/9a/2c/f2/9a2cf20a-7848-41e8-02fe-25dbaadd919a/mzaf_14942417091590678694'],
+[451409128,'Zany & DV8','World on Fire','Music/v4/3e/e7/27/3ee7279b-80ad-a80f-bf60-8b5ede1e1e75/mzaf_6299794170577070964'],
+[416993139,'Pavo & Zany','Here We Go','AudioPreview125/v4/d5/e4/5e/d5e45e30-1f3a-4f1c-d849-ae0638b84ec1/mzaf_14762820647902196414'],
+[1740388973,'Outsiders, Zany & Ammar','Ons Leven','AudioPreview211/v4/74/34/74/743474ac-36ae-bd45-8515-5d9e8e4f9c74/mzaf_17993159503995807125'],
+[400277290,'Donkey Rollers','Strike Again','AudioPreview125/v4/b5/c7/a2/b5c7a260-35be-8bd3-8075-39aed61c25a9/mzaf_17542175573629003926'],
+[160854807,'Donkey Rollers','No One Can Stop Us','Music2/v4/2c/82/a3/2c82a312-4425-2051-1312-899e6e07b9c2/mzaf_7417353419903558680'],
+[400282370,'Donkey Rollers','Hardstyle Rockers','AudioPreview115/v4/67/11/37/67113790-11be-d2bc-34f2-ffca59f4e3d1/mzaf_15339238554850434478'],
+[1241347710,'Donkey Rollers','Followers','AudioPreview115/v4/29/a8/d4/29a8d4f3-0562-6fe6-d662-a65f9af38046/mzaf_5426594069749103913'],
+[1241347704,'Donkey Rollers','Immeasurably','AudioPreview115/v4/a7/98/25/a7982564-08a4-87a5-2c90-2afa2195e43f/mzaf_1871134862525951863'],
+[400280730,'Donkey Rollers','The Sound of the Beast','Music2/v4/e4/90/bd/e490bd0a-498f-e01a-e0df-65c02a218d75/mzaf_3775573533901367224'],
+[1241347706,'Donkey Rollers','Silver Bullet','AudioPreview115/v4/2e/1f/e7/2e1fe79f-70a1-887e-5ac9-0a3ec8026b96/mzaf_7587814838897577481'],
+[410004939,'Donkey Rollers','Chaos','Music2/v4/93/5c/62/935c62e1-445d-c803-1f28-1b4550de762b/mzaf_7712621814650531761'],
+[1421845502,'Donkey Rollers','The Fusion of Sound','AudioPreview115/v4/af/ac/40/afac40b8-afa8-32a4-b7f4-96da91d045fc/mzaf_4809309834639963267'],
+[280770109,'Donkey Rollers','The Last City on Earth','AudioPreview115/v4/4f/1f/e6/4f1fe6bd-eb3d-158e-ef61-5ef7ff062f88/mzaf_17765299712343504962'],
+[329980129,'Donkey Rollers','Innocent','AudioPreview115/v4/dc/2b/4a/dc2b4a15-5c03-7f3a-45a8-56b1bb097cbc/mzaf_12640495559915986257'],
+[400279342,'Southstylers','Pounding Senses','AudioPreview71/v4/a2/55/2f/a2552fd9-a17d-5e92-63f2-7b8243417483/mzaf_745629973269659443'],
+[160854393,'Southstylers','Wicked Generation','AudioPreview125/v4/d1/5c/38/d15c3875-4717-b0e9-bf15-66efb0076c2a/mzaf_992259578422098799'],
+[400283801,'Southstylers','Pwoap!','AudioPreview115/v4/7a/26/54/7a26540b-bf95-e975-9f50-0e0acf6d7a79/mzaf_2173664048080227497'],
+[176135996,'Southstylers','Tjuuuw!','Music/v4/ae/95/d5/ae95d50c-21cd-c991-96f1-70cece380c26/mzaf_5925361111161213873'],
+[279677536,'Bulldozer Project (The Beholder & Zany Remix)','Arise','AudioPreview115/v4/20/ca/14/20ca14a7-3162-db7d-5e8a-c88a3a631a21/mzaf_1030332048788033367'],
+[1842620712,'Shadowlands Terrorists','Shadowlands Anthem','AudioPreview211/v4/d9/ab/36/d9ab36d6-de88-afe6-08cb-ab8ff1b16270/mzaf_8695931840102023697']
+];
+var URLS={};
+T.forEach(function(t){URLS[t[0]]=CDN+t[3]+EXT;});
+
+/* Verse previewlinks ophalen bij Apple (JSONP, werkt vanaf elke site). Lukt het niet, dan blijven de ingebakken links staan. */
+var refreshed=false;
+function refreshUrls(done){
+  var cb='zq'+Date.now().toString(36), s=document.createElement('script'), fin=false;
+  function end(){ if(fin)return; fin=true; try{delete window[cb];}catch(e){window[cb]=undefined;} s.remove(); if(done)done(); }
+  window[cb]=function(j){
+    try{(j.results||[]).forEach(function(r){ if(r.previewUrl&&URLS[r.trackId])URLS[r.trackId]=r.previewUrl; }); refreshed=true;}catch(e){}
+    end();
+  };
+  s.onerror=end; setTimeout(end,6000);
+  s.src='https://itunes.apple.com/lookup?country=nl&id='+T.map(function(t){return t[0];}).join(',')+'&callback='+cb;
+  document.head.appendChild(s);
+}
+
+/* ---------- vaste willekeur op basis van een code, zodat een uitdaging dezelfde ronde geeft ---------- */
+function rng(str){
+  var h=1779033703^str.length;
+  for(var i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}
+  var a=h>>>0;
+  return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+}
+function shuffle(arr,r){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var x=a[i];a[i]=a[j];a[j]=x;}return a;}
+var N=10, STAGES=[1,2,4,8], POINTS=[100,75,50,25];
+function buildRound(seed){
+  var r=rng('zany1:'+seed), idx=shuffle(T.map(function(_,i){return i;}),r).slice(0,N);
+  return idx.map(function(ti){
+    var others=shuffle(T.map(function(_,i){return i;}).filter(function(i){return i!==ti;}),r).slice(0,3);
+    return {t:ti, opts:shuffle([ti].concat(others),r), off:Math.floor(r()*19)+1};
+  });
+}
+
+/* ---------- opslag (mag ontbreken) ---------- */
+function load(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function save(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+
+/* ---------- schermen ---------- */
+var $=function(id){return document.getElementById(id);};
+function show(id){['s-start','s-game','s-end'].forEach(function(s){$(s).classList.toggle('on',s===id);});window.scrollTo(0,0);}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on');},2200);}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}
+
+/* ---------- uitdaging uit de link ---------- */
+var dare=null;
+(function(){
+  var m=/[#&]u=([a-z0-9]{2,14})\.(\d{1,4})/i.exec(location.hash);
+  if(m){dare={seed:m[1],score:Math.min(+m[2],9999)};$('dare').hidden=false;$('dareScore').textContent=dare.score+' punten';$('bPlay').textContent='Neem de uitdaging aan';}
+})();
+function todaySeed(){var d=new Date();return 'd'+d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2);}
+function showBest(){var b=load('zany.best');$('best').textContent=b?'Jouw record: '+b+' punten':'';}
+showBest();
+
+/* ---------- geluid ---------- */
+var audio=new Audio(); audio.preload='auto';
+var stopTimer=null, playToken=0, retried={};
+function setDisc(state){var d=$('disc');d.classList.toggle('play',state==='play');d.classList.toggle('load',state==='load');}
+function stopAudio(){playToken++;clearTimeout(stopTimer);try{audio.pause();}catch(e){}setDisc('');}
+function playClip(q,len,onFail){
+  var token=++playToken, id=T[q.t][0], url=URLS[id];
+  clearTimeout(stopTimer); setDisc('load');
+  function begin(){
+    if(token!==playToken)return;
+    try{audio.currentTime=q.off;}catch(e){}
+    audio.muted=false;
+    var p=audio.play();
+    function started(){
+      if(token!==playToken)return;
+      setDisc('play');
+      if(len)stopTimer=setTimeout(function(){if(token===playToken){audio.pause();setDisc('');}},len*1000);
+    }
+    if(p&&p.then)p.then(started,function(){if(token===playToken){setDisc('');toast('Tik op de schijf om te luisteren');}});else started();
+  }
+  function fail(){
+    if(token!==playToken)return;
+    if(!retried[id]){ retried[id]=true; refreshUrls(function(){ if(token===playToken){ audio.src=URLS[id]; audio.load(); } }); return; }
+    setDisc(''); if(onFail)onFail();
+  }
+  audio.onerror=fail;
+  if(audio.src===url&&audio.readyState>=2){begin();return;}
+  audio.oncanplay=function(){audio.oncanplay=null;begin();};
+  if(audio.src!==url){audio.src=url;audio.load();}
+}
+audio.addEventListener('ended',function(){setDisc('');});
+
+/* ---------- spel ---------- */
+var G=null;
+function start(seed){
+  G={seed:seed,round:buildRound(seed),i:0,score:0,streak:0,res:[],stage:0,answered:false};
+  // geluid vrijgeven binnen de tik (nodig op iPhone)
+  try{audio.muted=true;audio.src=URLS[T[G.round[0].t][0]];var p=audio.play();if(p&&p.catch)p.catch(function(){});}catch(e){}
+  show('s-game'); question();
+}
+function drawDots(){
+  var h='';for(var i=0;i<N;i++){var c=G.res[i]||(i===G.i?'cur':'');h+='<i class="'+c+'"></i>';}
+  $('dots').innerHTML=h;
+}
+function drawWorth(){
+  var pts=POINTS[G.stage], bonus=Math.min(G.streak,5)*10;
+  $('worth').innerHTML=pts+' punten'+(bonus?' <span class="combo">+'+bonus+' combo</span>':'')+'<small>'+STAGES[G.stage]+' seconde'+(STAGES[G.stage]>1?'n':'')+' te horen</small>';
+  var m=$('more');
+  if(G.stage<STAGES.length-1){m.disabled=false;m.textContent='Langer luisteren: '+STAGES[G.stage+1]+' sec voor '+POINTS[G.stage+1]+' punten';}
+  else{m.disabled=true;m.textContent='Langer kan niet';}
+}
+function question(){
+  var q=G.round[G.i]; G.stage=0; G.answered=false;
+  $('qn').textContent='Fragment '+(G.i+1)+' van '+N; $('sc').textContent=G.score;
+  drawDots(); drawWorth();
+  $('reveal').innerHTML=''; $('next').classList.remove('on'); $('more').style.visibility='visible';
+  var box=$('opts'); box.innerHTML='';
+  q.opts.forEach(function(ti){
+    var b=document.createElement('button'); b.className='opt'; b.textContent=T[ti][2]; b.dataset.t=ti;
+    b.addEventListener('click',function(){answer(ti,b);}); box.appendChild(b);
+  });
+  playCurrent();
+}
+function playCurrent(){ var q=G.round[G.i]; playClip(q,STAGES[G.stage],function(){skip();}); }
+function skip(){
+  if(G.answered)return; G.answered=true; G.res[G.i]='s';
+  lock(null); $('reveal').innerHTML='<b>Dit fragment laadt niet</b><span class="mut">Telt niet mee. Controleer je internet.</span>';
+  finishQuestion();
+}
+function lock(chosen){
+  var q=G.round[G.i];
+  Array.prototype.forEach.call($('opts').children,function(b){
+    b.disabled=true; var ti=+b.dataset.t;
+    if(ti===q.t)b.classList.add('ok'); else if(ti===chosen)b.classList.add('no'); else b.classList.add('dim');
+  });
+  $('more').style.visibility='hidden';
+}
+function answer(ti){
+  if(G.answered)return; G.answered=true;
+  var q=G.round[G.i], t=T[q.t], good=ti===q.t, gain=0;
+  if(good){
+    gain=POINTS[G.stage]+Math.min(G.streak,5)*10; G.streak++; G.score+=gain;
+    G.res[G.i]=G.stage===0?'g':'y'; buzz(30);
+    document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash');
+  }else{ G.streak=0; G.res[G.i]='r'; buzz([60,40,60]); }
+  lock(ti);
+  $('sc').textContent=G.score;
+  $('worth').innerHTML='';
+  $('reveal').innerHTML='<b class="gain'+(good?'':' zero')+'">'+(good?'+'+gain+' punten':'Helaas, 0 punten')+'</b><span class="mut"></span>';
+  $('reveal').lastChild.textContent=t[1]+' – '+t[2];
+  if(good)playClip(q,0); // laat de plaat doorlopen als beloning
+  else stopAudio();
+  finishQuestion();
+}
+function finishQuestion(){
+  drawDots();
+  var n=$('next'); n.textContent=G.i===N-1?'Bekijk je score':'Volgende'; n.classList.add('on');
+}
+$('next').addEventListener('click',function(){
+  if(!G||!G.answered)return;
+  stopAudio(); G.i++;
+  if(G.i>=N)finish(); else question();
+});
+$('disc').addEventListener('click',function(){ if(!G)return; if(G.answered){ if($('disc').classList.contains('play'))stopAudio(); return; } playCurrent(); });
+$('more').addEventListener('click',function(){ if(!G||G.answered||G.stage>=STAGES.length-1)return; G.stage++; drawWorth(); playCurrent(); });
+
+/* ---------- einde en delen ---------- */
+var RANKS=[[1150,'Godfather of Hardstyle'],[900,'Southstyler'],[650,'Donkey Roller'],[400,'Vaste gast'],[180,'Meedeiner'],[0,'Zaaltoerist']];
+function rank(s){for(var i=0;i<RANKS.length;i++)if(s>=RANKS[i][0])return RANKS[i][1];return RANKS[RANKS.length-1][1];}
+var EMO={g:'🟩',y:'🟨',r:'🟥',s:'⬜'};
+function gridText(){return G.res.map(function(r){return EMO[r]||'⬜';}).join('');}
+function finish(){
+  stopAudio();
+  var good=G.res.filter(function(r){return r==='g'||r==='y';}).length;
+  $('endScore').textContent=G.score; $('endRank').textContent=rank(G.score);
+  $('endGrid').textContent=gridText();
+  $('endSub').textContent=good+' van de '+N+' goed. Groen is raak na 1 seconde.';
+  $('endLabel').textContent=G.seed.charAt(0)==='d'?'Ronde van vandaag':'Jouw score';
+  var v=$('verdict');
+  if(dare&&dare.seed===G.seed){
+    v.hidden=false; v.className='verdict '+(G.score>dare.score?'win':G.score<dare.score?'lose':'');
+    v.textContent=G.score>dare.score?'Gewonnen! Jij '+G.score+', uitdager '+dare.score+'.':G.score<dare.score?'Verloren. Jij '+G.score+', uitdager '+dare.score+'.':'Gelijkspel op '+G.score+' punten.';
+  }else v.hidden=true;
+  var best=+(load('zany.best')||0);
+  if(G.score>best){save('zany.best',String(G.score));if(best)toast('Nieuw record!');}
+  show('s-end');
+}
+function shareUrl(){return location.origin+location.pathname+'#u='+G.seed+'.'+G.score;}
+$('bShare').addEventListener('click',function(){
+  var text='🔊 ZANY OF NIET? '+G.score+' punten ('+rank(G.score)+')\n'+gridText()+'\nKun jij dit verslaan?';
+  var url=shareUrl();
+  if(navigator.share){ navigator.share({text:text,url:url}).catch(function(){}); return; }
+  var full=text+'\n'+url;
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(full).then(function(){toast('Gekopieerd. Plak het in een appje.');},function(){fallbackCopy(full);}); }
+  else fallbackCopy(full);
+});
+function fallbackCopy(s){
+  var ta=document.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+  var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+  ta.remove();toast(ok?'Gekopieerd. Plak het in een appje.':'Kopiëren lukt niet op dit toestel.');
+}
+function newSeed(){return 'r'+Math.floor(Math.random()*2176782336).toString(36);}
+$('bPlay').addEventListener('click',function(){start(dare?dare.seed:newSeed());});
+$('bDaily').addEventListener('click',function(){start(todaySeed());});
+$('bAgain').addEventListener('click',function(){start(newSeed());});
+
+refreshUrls();
+})();
+</script>
+</body>
+</html>
