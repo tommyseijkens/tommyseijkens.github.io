@@ -180,3 +180,16 @@ Open het spel met `?b=127.0.0.1:9001,127.0.0.1:9002`. Dan gebruikt het die serve
 | Acties | Naar de host via `/c` | Taps via `/t`, aanwezigheid via `/p` |
 
 Nieuwe spellen volgen de Stiekem-aanpak uit dit document. Die is het best getest, met host-overname tijdens een ronde, late nieuwkomers en uitvallende servers. Het sjabloon gebruikt deze aanpak ook.
+
+## Variant zonder host: een lijst die dagen blijft staan
+
+Een spel met een host werkt alleen zolang er steeds iemand zijn scherm aan heeft. Voor iets waar mensen af en toe hun telefoon voor pakken, zoals de ranglijst van [Bollenbaas](../bollenbaas/index.html), is er een variant zonder host. De servers zijn dezelfde.
+
+- **Eén bewaard bericht per deelnemer:** `<spel>/<versie>/<CODE>/p/<id>`, retained, QoS 1. Iedereen abonneert op `<spel>/<versie>/<CODE>/p/+`.
+- **Samenvoegen in plaats van overschrijven.** Elke oliebol heeft een eigen id en wordt opgeteld. Wissen is een vlaggetje dat blijft staan. De nieuwste naam wint. De volgorde van binnenkomst maakt dus niet uit, en offline toevoegen kan gewoon.
+- **Elke telefoon bewaart de hele lijst** in `localStorage`. Mist een server iets of is hij leeg, dan vult de eerste telefoon die opent hem aan, na een korte willekeurige wachttijd.
+- **Opnieuw verbinden na slaapstand.** Verbindingen gaan dan vaak stil dood.
+- **Id in `localStorage`,** niet per tabblad. Wie zijn gegevens kwijt is, tikt op zijn eigen naam en gaat verder.
+- **Code van 5 medeklinkers,** omdat lijsten langer blijven bestaan.
+
+Niet geschikt voor geheimen of voor spellen waarin iemand moet beslissen wie eerst was. Gebruik daarvoor de aanpak met een host.

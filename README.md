@@ -2,6 +2,7 @@
 
 Persoonlijke site via GitHub Pages. Elke map is een eigen project:
 
+- [`bollenbaas/`](https://tommyseijkens.github.io/bollenbaas/): Bollenbaas, ranglijst van wie de meeste oliebollen eet, met calorieën, meedoen via QR-code, telefoons hoeven niet aan te blijven
 - [`zany/`](https://tommyseijkens.github.io/zany/): Zany of niet?, hardstyle introquiz: hoor een fragment, raad de plaat, deel je score en daag iemand uit met dezelfde ronde
 - [`ober/`](https://tommyseijkens.github.io/ober/): Ober!, partyspel om de beurt: je telefoon is een dienblad vol bier, doe een maffe opdracht zonder te knoeien, meedoen via QR-code
 - [`flapstok/`](https://tommyseijkens.github.io/flapstok/): Flapstok, partyspel om de beurt: één vogel, vlieg drie poortjes en kies daarna een val voor de volgende speler, meedoen via QR-code
