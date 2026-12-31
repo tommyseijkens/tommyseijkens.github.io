@@ -98,6 +98,8 @@ label{display:block;font-weight:600;margin:0 0 8px}
 .seg{display:flex;gap:8px}
 .seg button{flex:1;min-height:48px;border-radius:14px;border:0;background:var(--bg2);font-weight:800;cursor:pointer;box-shadow:inset 0 0 0 2px var(--line)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+#lvl{display:grid;grid-template-columns:1fr 1fr}
+#lvl button:last-child{grid-column:1/-1}
 #lvl button{font-size:15px;padding:0 6px}
 #lvl button[data-l="2"][aria-pressed=true]{background:var(--red);color:#fff}
 .tog{display:flex;align-items:center;gap:14px;background:var(--bg2);border-radius:14px;padding:12px 14px;margin-top:10px;cursor:pointer;min-height:56px}
@@ -2758,6 +2760,115 @@ const Q_N=[
 "Heb jij ooit een gesprek gehad met een vreemde dat langer dan een uur duurde?",
 "Ben jij ooit in een lift blijven steken?"
 ];
+const Q_G=[
+"Heb jij ooit tegen je huisdier geklaagd over je dag?",
+"Heb jij ooit je telefoon gezocht terwijl je hem in je hand had?",
+"Heb jij ooit met de zaklamp van je telefoon naar je telefoon gezocht?",
+"Heb jij ooit 'hoi' gezegd tegen een etalagepop?",
+"Heb jij ooit sorry gezegd tegen een deur, paal of stoel?",
+"Heb jij ooit aan een deur getrokken waar met grote letters 'duwen' op stond?",
+"Heb jij ooit een wind gelaten en daarna hard gehoest om het te verbergen?",
+"Heb jij ooit een wind gelaten in een lift?",
+"Heb jij ooit een hond de schuld gegeven van jouw scheet?",
+"Heb jij ooit een halve dag met je trui binnenstebuiten gelopen?",
+"Heb jij ooit de deur uit willen gaan met je sloffen nog aan?",
+"Heb jij ooit met twee verschillende schoenen aan buiten gelopen?",
+"Heb jij ooit een gesprek gevoerd met je eigen spiegelbeeld?",
+"Heb jij ooit een heel gesprek gevoerd met iemand en geen idee gehad wie het was?",
+"Heb jij ooit drie keer 'wat zeg je?' gevraagd en daarna maar gewoon 'ja' gezegd?",
+"Heb jij ooit een halfuur gezwaaid en 'doei' gezegd voordat je echt wegging?",
+"Heb jij ooit afscheid genomen en daarna dezelfde kant op moeten lopen?",
+"Heb jij ooit een high five gemist waar iedereen bij was?",
+"Heb jij ooit iemand een hand gegeven die een boks wilde geven?",
+"Heb jij ooit je buik ingehouden voor een foto en was hij toch te zien?",
+"Heb jij ooit per ongeluk de selfiecamera geopend en je kapot geschrokken?",
+"Heb jij ooit gedaan alsof je struikelen eigenlijk een sprintje was?",
+"Heb jij ooit een trede overgeslagen die er wel was, of gerekend op een trede die er niet was?",
+"Heb jij ooit een spin doodgeslagen die achteraf een pluisje was?",
+"Ben jij ooit gillend weggerend voor een wesp?",
+"Ben jij ooit verloren van een gans, zwaan of meeuw?",
+"Heeft een meeuw ooit eten uit jouw handen gejat?",
+"Heb jij ooit geblaft tegen een hond of gemiauwd tegen een kat?",
+"Heb jij een raar stemmetje dat je alleen tegen dieren of baby's gebruikt?",
+"Heb jij ooit een knuffel of robotstofzuiger een naam gegeven?",
+"Heb jij ooit medelijden gehad met een robotstofzuiger die vastzat?",
+"Heb jij ooit op een ovenschaal vol eten gewacht terwijl de oven niet aan stond?",
+"Heb jij ooit een pizza in de oven gezet met het karton er nog onder?",
+"Heb jij ooit zout en suiker door elkaar gehaald?",
+"Heb jij ooit je tong verbrand aan een bitterbal terwijl je wist dat hij te heet was?",
+"Heb jij ooit een hap genomen van nepfruit of een decoratiestuk?",
+"Heb jij ooit kattenbrokjes of hondenvoer geproefd?",
+"Heb jij ooit kaas gegeten boven de open koelkast, midden in de nacht?",
+"Heb jij ooit de laatste koek gepakt en de lege verpakking teruggezet?",
+"Heb jij ooit drinken uit je neus laten komen van het lachen?",
+"Heb jij ooit een beetje in je broek geplast van het lachen?",
+"Heb jij ooit zo hard om je eigen grap gelachen dat je hem niet kon afmaken?",
+"Heb jij ooit een grap verteld en de clou vergeten?",
+"Ben jij ooit wakker geworden van je eigen gesnurk?",
+"Heb jij ooit in je slaap gepraat en iets heel geks gezegd?",
+"Ben jij ooit uit bed gevallen als volwassene?",
+"Heb jij ooit op een vrije dag de wekker gehoord en je alvast aangekleed voor je werk of school?",
+"Heb jij ooit een videocall gedaan met een nette bloes en daaronder een pyjamabroek?",
+"Heb jij ooit een heel verhaal verteld in een videocall terwijl je microfoon uit stond?",
+"Heb jij ooit een moonwalk geprobeerd in de supermarkt of op kantoor?",
+"Heb jij ooit met een borstel of afstandsbediening als microfoon gezongen?",
+"Zing jij onder de douche alsof het stadion is uitverkocht?",
+"Heb jij ooit een dansje gedaan omdat je eten eraan kwam?",
+"Heb jij ooit een boer gelaten op precies het verkeerde moment?",
+"Ben jij ooit vast komen te zitten in een kledingstuk in een paskamer?",
+"Ben jij ooit door een stoel, bed of hangmat gezakt?",
+"Heb jij ooit een parkeerplek voorbij gereden omdat er mensen keken?",
+"Heb jij ooit in een vreemde auto willen stappen omdat je dacht dat het je lift was?",
+"Heb jij ooit de verkeerde persoon van achteren op de schouder getikt of geknuffeld?",
+"Heb jij ooit met wc-papier aan je schoen rondgelopen?",
+"Heb jij ooit een halve dag met iets tussen je tanden gelopen zonder dat iemand het zei?",
+"Heb jij ooit een IKEA-kast in elkaar gezet en schroeven overgehouden?",
+"Heb jij ooit een oud, vies washandje of doekje geroken en daar meteen spijt van gehad?",
+"Heb jij ooit een oliebol gegeten en daarna de hele avond onder de poedersuiker gezeten?",
+"Geloof jij dat jij een zombieaanval zou overleven?"
+];
+const Q_H=[
+"Heb jij ooit een date gehad die zo mislukte dat je halverwege bent weggegaan?",
+"Heb jij ooit iets kapotgemaakt bij iemand anders thuis en het nooit opgebiecht?",
+"Heb jij ooit iemand per ongeluk een bericht gestuurd dat over diegene zelf ging?",
+"Heb jij ooit op een feestje de hele avond gepraat met iemand van wie je de naam niet wist?",
+"Heb jij ooit gelogen over waarom je te laat was, en werd het verhaal steeds groter?",
+"Heb jij ooit op vakantie iets gedaan wat je thuis nooit zou durven?",
+"Heb jij ooit stiekem iemands eten opgegeten en gedaan alsof je van niks wist?",
+"Heb jij ooit iets gewonnen waar je eigenlijk helemaal geen recht op had?",
+"Heb jij ooit iets gezegd tegen een leraar of baas waar je meteen spijt van had?",
+"Heb jij ooit per ongeluk een geheim van iemand verklapt?",
+"Ben jij ooit ergens binnengeglipt waar je niet mocht komen?",
+"Heb jij ooit een nacht doorgehaald en de volgende dag gedaan alsof er niks aan de hand was?",
+"Heb jij ooit iets gekocht waarvan je het bonnetje hebt verstopt?",
+"Heb jij ooit een verkeerde naam gezegd op een heel ongelukkig moment?",
+"Heb jij ooit iemand nagedaan terwijl die persoon achter je stond?",
+"Heb jij ooit de politie aan de deur gehad?",
+"Heb jij ooit iemands social media teruggescrold tot jaren terug?",
+"Heb jij ooit op vakantie een bekende gezien en je snel omgedraaid?",
+"Heb jij ooit een bericht gelezen en expres dagenlang niet geantwoord?",
+"Ben jij ooit verliefd geweest op de partner van een vriend of vriendin?",
+"Heb jij ooit gedaan alsof je niet thuis was toen er werd aangebeld?",
+"Heb jij ooit iemand geblokkeerd en later stiekem weer gedeblokkeerd?",
+"Heb jij ooit een compliment gekregen waar je nu nog aan denkt?",
+"Heb jij je ooit ziek gemeld terwijl je kerngezond was?",
+"Heb jij ooit iemand gedumpt via een berichtje?",
+"Heb jij ooit iets op internet gezocht dat je nooit aan iemand zou laten zien?",
+"Heb jij als kind ooit iets gestolen uit een winkel?",
+"Heb jij ooit een familiegeheim ontdekt dat niemand je zou vertellen?",
+"Ben jij ooit stiekem uit huis weggegaan?",
+"Heb jij ooit stiekem op je werk zitten slapen?",
+"Heb jij ooit een cijfer of rapport vervalst?",
+"Ben jij ooit wakker geworden op een plek waarvan je niet wist hoe je er kwam?",
+"Heb jij ooit iets kapotgemaakt en je broer of zus de schuld gegeven?",
+"Heb jij ooit stiekem een cadeau van je ouders teruggebracht naar de winkel?",
+"Heb jij ooit te veel wisselgeld gekregen en het gewoon gehouden?",
+"Heb jij ooit gedaan alsof je druk bezig was terwijl je gewoon zat te niksen?",
+"Heb jij ooit een feestje gegeven terwijl je ouders weg waren?",
+"Heb jij ooit een abonnement maanden doorbetaald omdat je te lui was om op te zeggen?",
+"Heb jij ooit tegen je ouders gezegd dat je ergens anders sliep dan waar je echt was?",
+"Heb jij ooit iemands kookkunst geprezen terwijl je het eigenlijk vies vond?"
+];
 const Q_P=[
 "Heb jij ooit iemand geghost?",
 "Heb jij ooit gelogen over je leeftijd?",
@@ -3108,7 +3219,7 @@ class Host{
       case 'set':
         if(s.phase!=='lobby')return;
         if([8,12,16].includes(d.rounds))s.set.rounds=d.rounds;
-        if([0,1,2].includes(d.lvl))s.set.lvl=d.lvl;
+        if([0,1,2,3,4].includes(d.lvl))s.set.lvl=d.lvl;
         return this.bc();
       case 'ask':{
         const x=clean(d.x,140);if(x.length<5||s.pool.length>=80)return;
@@ -3142,7 +3253,7 @@ class Host{
     s.pool=s.pool.filter(x=>!own.some(o=>o.x===x));
     const fresh=a=>{const f=a.filter(x=>!this.used.includes(x));return shuffle(f.length>=R?f:a.slice())};
     const need=R-own.length,lvl=s.set.lvl||0;
-    const mix=lvl===2?[[Q_X,0.5],[Q_P,0.3],[Q_N,1]]:lvl===1?[[Q_P,0.6],[Q_N,1]]:[[Q_N,1]];
+    const mix=lvl===4?[[Q_H,1]]:lvl===3?[[Q_G,1]]:lvl===2?[[Q_X,0.5],[Q_P,0.3],[Q_N,1]]:lvl===1?[[Q_P,0.6],[Q_N,1]]:[[Q_N,1]];
     let built=[];for(const [src,f] of mix){const k=Math.min(need-built.length,f>=1?need:Math.ceil(need*f));built=built.concat(fresh(src).slice(0,k))}
     this.used=this.used.concat(built).slice(-200);
     s.deck=shuffle(own.concat(built.map(x=>({x,c:0}))));
@@ -3264,7 +3375,7 @@ lobby(){
   '<section class="sec"><h2>Zo werkt het</h2><div class="how"><div><b>1</b>Je krijgt een vraag als "Heb jij ooit…?"</div><div><b>2</b>Tik stiekem JA of NEE. Niemand ziet het.</div><div><b>3</b>Raad hoeveel van jullie JA zeiden.</div></div>'+
   '<p class="pts">Precies goed: 3 punten. Eentje ernaast: 1 punt. De laatste vraag telt dubbel.</p></section>'+
   '<section class="sec"><h2>Aantal vragen</h2><div class="seg" id="seg"><button data-r="8">8</button><button data-r="12">12</button><button data-r="16">16</button></div>'+
-  '<h2 style="margin-top:20px">Sfeer</h2><div class="seg" id="lvl"><button data-l="0">Gezellig</button><button data-l="1">Pittig</button><button data-l="2">Extra pittig</button></div><p class="pts" id="lvlh"></p></section>'+
+  '<h2 style="margin-top:20px">Sfeer</h2><div class="seg" id="lvl"><button data-l="0">Gezellig</button><button data-l="3">Grappig</button><button data-l="4">Herkenbaar</button><button data-l="1">Pittig</button><button data-l="2">Extra pittig</button></div><p class="pts" id="lvlh"></p></section>'+
   '<section class="sec"><h2>Eigen vraag in de pot</h2><div class="askbox"><textarea class="askta" id="ask" maxlength="140" placeholder="Heb jij ooit…?"></textarea><button class="btn" data-a="ask">Stiekem insturen</button><p class="pool" id="pool"></p></div></section>'+
   '</main><div class="dock"><div><button class="btn red big" id="go" data-a="start">Start</button><p class="fine" id="gohint">Iedereen kan op start drukken.</p></div></div>';
 },
@@ -3351,7 +3462,7 @@ function update(){
     $$('#seg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.r===S.set.rounds)));
     const lv=S.set.lvl!=null?S.set.lvl:(S.set.spicy?1:0);
     $$('#lvl button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.l===lv)));
-    const lh=$('#lvlh');if(lh)lh.textContent=['Voor iedereen: familie, collega\'s, schoolvrienden.','Exen, leugens en geheimen. Voor 18+.','Seks, vreemdgaan en de grootste geheimen. Alleen 18+, met mensen die je goed kent.'][lv];
+    const lh=$('#lvlh');if(lh)lh.textContent=['Voor iedereen: familie, collega\'s, schoolvrienden.','Exen, leugens en geheimen. Voor 18+.','Seks, vreemdgaan en de grootste geheimen. Alleen 18+, met mensen die je goed kent.','Blunders, scheten en andere onzin. Voor alle leeftijden.','Smoesjes, blunders en geheimpjes waar een verhaal achter zit. Leuk met vrienden.'][lv];
     const po=$('#pool');if(po)po.innerHTML=S.pool.length?'<b>'+S.pool.length+'</b> eigen '+(S.pool.length===1?'vraag':'vragen')+' in de pot. Niemand weet van wie.':'Nog geen eigen vragen. Hoe persoonlijker, hoe leuker.';
     const go=$('#go');if(go){go.disabled=o.length<2;go.textContent=o.length<2?'Wacht op een 2e speler':'Start met '+o.length+' spelers'}
   }
